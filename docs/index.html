@@ -72,7 +72,7 @@ h3{font-size:22px;letter-spacing:-.01em}
 .side .on{background:rgba(234,115,32,.18);color:var(--or2);font-weight:700}
 .list{padding:1.1cqw 1.4cqw;display:flex;flex-direction:column;gap:.75cqw}
 .row{display:flex;align-items:center;gap:1cqw;padding:.7cqw .9cqw;border-radius:.8cqw;background:#242426}
-.row .ic{width:2.6cqw;height:2.6cqw;border-radius:.7cqw;flex:none}
+.row .ic{width:2.6cqw;height:2.6cqw;flex:none;object-fit:contain}
 .row .t{flex:1;line-height:1.2}.row .t small{display:block;color:#8e8e93;font-size:.85em}
 .chk{width:1.5cqw;height:1.5cqw;border-radius:.4cqw;border:1px solid #555;flex:none}
 .chk.on{background:var(--or);border-color:var(--or)}
@@ -133,9 +133,9 @@ h3{font-size:22px;letter-spacing:-.01em}
 .cats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:32px}
 .cats button{min-height:44px;padding:0 16px;border-radius:999px;border:0;background:rgba(255,255,255,.07);color:#d1d1d6;font:500 15px "DM Sans",sans-serif;cursor:pointer}
 .cats button[aria-pressed=true]{background:var(--or);color:#fff}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:28px}
 .app{text-align:left;display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:var(--card);box-shadow:0 0 0 1px var(--line);font-size:15px}
-.app i{width:36px;height:36px;border-radius:10px;flex:none;display:grid;place-items:center;font:700 15px "DM Sans",sans-serif;font-style:normal;color:#fff}
+.app img{width:40px;height:40px;flex:none;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
 .app small{display:block;color:var(--mute);font-size:13px}
 
 /* instalar */
@@ -148,6 +148,14 @@ h3{font-size:22px;letter-spacing:-.01em}
 .code .tb button{margin-left:auto;min-height:30px;padding:0 12px;border-radius:8px;border:0;background:rgba(255,255,255,.08);color:var(--ink);font:500 13px "DM Sans",sans-serif;cursor:pointer}
 .code pre{margin:0;padding:20px;font-size:15px;line-height:1.7;overflow-x:auto;color:#e5e5ea}
 .code .p{color:var(--or2);user-select:none}
+.cmds{margin-top:48px;text-align:left}
+.cmds h3{margin-bottom:6px}.cmds>p{color:var(--mute);margin:0 0 18px;font-size:15px}
+.cmd{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 14px;padding:14px 16px;border-radius:14px;background:#0b0b0c;box-shadow:0 0 0 1px var(--line)}
+.cmd+.cmd{margin-top:10px}
+.cmd code{color:#e5e5ea;font-size:15px;overflow-wrap:anywhere}.cmd code::before{content:"$ ";color:var(--or2)}
+.cmd span{grid-column:1;color:var(--mute);font-size:14px}
+.cmd button{grid-row:1/3;grid-column:2;min-height:44px;padding:0 14px;border-radius:10px;border:0;background:rgba(255,255,255,.08);color:var(--ink);font:500 13px "DM Sans",sans-serif;cursor:pointer}
+.cmd button:hover{background:rgba(255,255,255,.15)}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:40px;text-align:left}
 .steps div{color:var(--mute);font-size:15px}.steps b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
 
@@ -311,6 +319,11 @@ footer .brand{font-size:16px}footer nav{display:flex;gap:20px;margin-left:auto;f
     <div class="inst">
       <div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-os="Ubuntu">Ubuntu</button><button type="button" role="tab" aria-selected="false" data-os="Cutefish">Cutefish</button></div>
       <div class="code"><div class="tb"><i></i><i></i><i></i><button type="button" id="copy">Copiar</button></div><pre id="cmd"></pre></div>
+      <div class="cmds">
+        <h3>Instalar os apps pelo terminal</h3>
+        <p>O ViskooOS Apps também roda direto pelo comando, dentro da pasta da sua versão. Pede a senha uma vez e guarda o log em <code>~/.local/share/viskooos/install-apps.log</code>.</p>
+        <div id="appCmds"></div>
+      </div>
       <div class="steps">
         <div><b>Instale</b>Salva suas configurações e aplica o visual completo.</div>
         <div><b>Tire só a marca</b><code>DesViskar-OS.sh</code> remove o nome e o logo ViskooOS e mantém o visual.</div>
@@ -335,8 +348,8 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 
 // janela de exemplo
-const mock=[["OBS Studio","Gravação e transmissão","#3b3b8f",1],["OpenScreen","Gravador de tela com zoom","#ea7320",1],["Kdenlive","Editor de vídeo","#2b6cb0",0],["VLC","Player de vídeo","#f08c00",1]];
-$('#mockList').innerHTML=mock.map(([n,d,c,on])=>`<div class="row"><span class="ic" style="background:${c}"></span><span class="t">${n}<small>${d}</small></span><span class="chk${on?' on':''}"></span></div>`).join('')+
+const mock=[["OBS Studio","Gravação e transmissão","obs.png",1],["OpenScreen","Gravador de tela com zoom","openscreen.svg",1],["Kdenlive","Editor de vídeo","kdenlive.png",0],["VLC","Player de vídeo","vlc.png",1]];
+$('#mockList').innerHTML=mock.map(([n,d,f,on])=>`<div class="row"><img class="ic" src="assets/apps/${f}" alt=""><span class="t">${n}<small>${d}</small></span><span class="chk${on?' on':''}"></span></div>`).join('')+
  `<div class="prog">Instalando OpenScreen<div class="bar"><b></b></div></div>`;
 
 // dock: logo ViskooOS em primeiro lugar
@@ -358,19 +371,23 @@ $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
 gal.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}if(e.key==='ArrowRight'){e.preventDefault();step(1)}});
 
 // catálogo do ViskooOS Apps (o mesmo do install-apps.sh)
-const cat={"Efeitos":["Compiz Magic Lamp","Compiz Liquid","Gerenciador de Extensões","Ajustes do GNOME"],
- "Internet":["Google Chrome","Zen Browser","FileZilla"],"Comunicação":["Discord","Slack","Telegram"],
- "Multimídia":["OBS Studio","OpenScreen","Kdenlive","Pitivi","VLC","Spotify"],
- "Design":["Blender","GIMP","Inkscape","Krita","Pinta","Vectr"],"Desenvolvimento":["VS Code","DBeaver","Postman"],
- "Escritório":["LibreOffice","Mailspring"],"Acesso remoto":["AnyDesk","TeamViewer"],"Utilitários":["Bottles","VirtualBox"],
- "ArtCraft":["ArtCraft Launcher","PhotoCraft","VectorCraft","FilmCraft","SoundCraft","WordCraft","PdfCraft","CADCraft"],
- "Sistema":["Atualizar o sistema","Flatpak + Flathub","Reparar pacotes","App Center"]};
-const hues=["#ea7320","#c2410c","#3a3a3c","#b45309","#525256","#9a3412"];
+const A=(n,f)=>[n,f];
+const cat={"Sistema":[A("Atualizar o sistema","update.svg"),A("Flatpak + Flathub","flatpak.svg"),A("Reparar pacotes","repair.svg"),A("App Center","snap-store.svg")],
+ "Efeitos":[A("Compiz Magic Lamp","compiz.png"),A("Compiz Liquid","compiz.png"),A("Gerenciador de Extensões","ext-manager.png"),A("Ajustes do GNOME","tweaks.svg")],
+ "Internet":[A("Google Chrome","chrome.png"),A("Zen Browser","zen.png"),A("FileZilla","filezilla.png")],
+ "Comunicação":[A("Discord","discord.png"),A("Slack","slack.png"),A("Telegram","telegram.png")],
+ "Multimídia":[A("OBS Studio","obs.png"),A("OpenScreen","openscreen.svg"),A("Kdenlive","kdenlive.png"),A("Pitivi","pitivi.png"),A("VLC","vlc.png"),A("Spotify","spotify.png")],
+ "Design":[A("Blender","blender.png"),A("GIMP","gimp.png"),A("Inkscape","inkscape.png"),A("Krita","krita.png"),A("Pinta","pinta.png"),A("Vectr","vectr.svg")],
+ "Desenvolvimento":[A("VS Code","vscode.png"),A("DBeaver","dbeaver.png"),A("Postman","postman.png")],
+ "Escritório":[A("LibreOffice","libreoffice.png"),A("Mailspring","mailspring.png")],
+ "Acesso remoto":[A("AnyDesk","anydesk.png"),A("TeamViewer","teamviewer.svg")],
+ "Utilitários":[A("Bottles","bottles.png"),A("VirtualBox","virtualbox.svg")],
+ "ArtCraft":["ArtCraft Launcher","PhotoCraft","VectorCraft","FilmCraft","LightCraft","SoundCraft","WordCraft","PdfCraft","DeckCraft","DesignCraft","EffectCraft","FigCraft","GridCraft","CADCraft"].map(n=>A(n,"artcraft.svg"))};
 let sel="Todos";
 const drawApps=()=>{
  $('#cats').innerHTML=["Todos",...Object.keys(cat)].map(c=>`<button type="button" aria-pressed="${c===sel}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
- const items=Object.entries(cat).filter(([c])=>sel==="Todos"||c===sel).flatMap(([c,a])=>a.map(n=>[n,c]));
- $('#grid').innerHTML=items.map(([n,c],i)=>`<div class="app"><i style="background:${hues[i%hues.length]}">${esc(n[0])}</i><span>${esc(n)}<small>${esc(c)}</small></span></div>`).join('');
+ const items=Object.entries(cat).filter(([c])=>sel==="Todos"||c===sel).flatMap(([c,a])=>a.map(([n,f])=>[n,f,c]));
+ $('#grid').innerHTML=items.map(([n,f,c])=>`<div class="app"><img src="assets/apps/${f}" alt="" loading="lazy"><span>${esc(n)}<small>${esc(c)}</small></span></div>`).join('');
 };
 $('#cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.c;drawApps()});
 drawApps();
@@ -381,6 +398,13 @@ const cmdText=()=>`git clone https://github.com/josiasviskoo/ViskooOS-Linux-Patc
 const drawCmd=()=>{$('#cmd').innerHTML=cmdText().split('\n').map(l=>`<span class="p">$ </span>${esc(l)}`).join('\n')};
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{os=b.dataset.os;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));drawCmd()});
 drawCmd();
+const appCmds=[["bash install-apps.sh","Abre a interface gráfica, com abas, busca e barra de progresso"],
+ ["bash install-apps.sh --zenity","Interface simples em janelas zenity"],
+ ["bash install-apps.sh --tui","Menu no próprio terminal (whiptail), bom para SSH ou TTY"],
+ ["bash install-apps.sh --list","Mostra o catálogo e o que já está instalado"],
+ ["bash install-apps.sh --dry-run","Simula a instalação inteira, sem instalar nada"]];
+$('#appCmds').innerHTML=appCmds.map(([c,d],i)=>`<div class="cmd"><code>${esc(c)}</code><span>${esc(d)}</span><button type="button" data-i="${i}">Copiar</button></div>`).join('');
+$('#appCmds').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const t=appCmds[b.dataset.i][0];try{await navigator.clipboard.writeText(t);b.textContent='Copiado'}catch(err){b.textContent='Selecione e copie'}setTimeout(()=>b.textContent='Copiar',1800)});
 $('#copy').onclick=async()=>{const b=$('#copy');try{await navigator.clipboard.writeText(cmdText());b.textContent='Copiado'}catch(e){b.textContent='Selecione e copie'}setTimeout(()=>b.textContent='Copiar',1800)};
 }
 </script>
