@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Criar o pendrive · ViskooOS</title>
+<meta name="claude:search" content="Guia passo a passo do ViskooOS para criar um pendrive de instalação do Ubuntu ou do Cutefish com o balenaEtcher. Mostra onde baixar cada sistema, como gravar a imagem, as teclas do menu de boot por fabricante e o que fazer depois de instalar. Página escura com laranja, no estilo de um tutorial de sistema operacional.">
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a patient how-to, plain words, one step at a time.
+   IDEA: the page is the path a file takes: download the ISO, flash it, boot from it, install, apply ViskooOS.
+   PICTURE: a flow drawing at the top (ISO file → pendrive → computer) in the ViskooOS colours.
+   COLOUR and TYPE: same as the landing page: graphite #111113, orange #ea7320; DM Sans + DM Mono.
+   LAYOUT: hero with the flow, then numbered steps in one calm column with a sticky step index on wide screens, boot-key table, problems, footer. */
+:root{color-scheme:dark;--bg:#111113;--bg2:#18181a;--card:#1c1c1e;--line:#2c2c2e;--ink:#f5f5f7;--mute:#a1a1a6;--or:#ea7320;--or2:#ff8a3d;--r:#ff5f57;--y:#febc2e;--g:#28c840}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "DM Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--or2);text-decoration:none}a:hover{text-decoration:underline}
+img{display:block;max-width:100%}
+code,pre,.mono{font-family:"DM Mono",ui-monospace,monospace}
+code{font-size:.92em;background:rgba(255,255,255,.07);padding:2px 6px;border-radius:6px;overflow-wrap:anywhere}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(48px,7vw,96px) max(5vw,16px)}
+h1,h2,h3{margin:0;line-height:1.08;text-wrap:balance;font-weight:700;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,68px);letter-spacing:-.03em}
+h2{font-size:clamp(28px,3.4vw,40px)}
+h3{font-size:20px;letter-spacing:-.01em}
+.lead{font-size:clamp(17px,1.6vw,20px);color:var(--mute);max-width:62ch}
+:focus-visible{outline:2px solid var(--or2);outline-offset:3px;border-radius:8px}
+
+.nav{position:sticky;top:0;z-index:20;background:rgba(17,17,19,.72);backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px);border-bottom:1px solid rgba(255,255,255,.06)}
+.nav .wrap{display:flex;align-items:center;gap:20px;padding:10px max(5vw,16px);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:700;font-size:18px}
+.brand img{width:28px;height:28px}
+.nav .back{margin-left:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 22px;border-radius:999px;font:500 16px "DM Sans",sans-serif;border:0;cursor:pointer;text-decoration:none!important;white-space:nowrap}
+.btn.pri{background:var(--or);color:#fff;box-shadow:0 8px 24px rgba(234,115,32,.35)}
+.btn.pri:hover{background:var(--or2)}
+.btn.sec{background:rgba(255,255,255,.08);color:var(--ink)}
+.btn.sec:hover{background:rgba(255,255,255,.14)}
+
+.hero{text-align:center;background:radial-gradient(900px 420px at 50% 0,rgba(234,115,32,.16),transparent 70%);padding-bottom:clamp(32px,4vw,56px)}
+.hero .lead{margin:18px auto 0}
+.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:clamp(8px,2vw,28px);max-width:900px;margin:clamp(36px,5vw,56px) auto 0}
+.flow figure{margin:0;display:grid;justify-items:center;gap:12px;color:var(--mute);font-size:15px}
+.flow svg{width:min(150px,100%);height:auto;filter:drop-shadow(0 18px 30px rgba(0,0,0,.5))}
+.flow .arr{width:clamp(28px,6vw,70px);height:12px;position:relative;overflow:hidden;border-radius:6px;background:rgba(255,255,255,.06)}
+.flow .arr b{position:absolute;inset:0;background:linear-gradient(90deg,transparent,var(--or),transparent);animation:go 1.8s linear infinite}
+@keyframes go{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start}
+.toc{position:sticky;top:90px;display:grid;gap:2px;font-size:15px}
+.toc a{color:var(--mute);padding:9px 12px;border-radius:10px;display:flex;gap:10px}
+.toc a:hover{background:rgba(255,255,255,.06);color:var(--ink);text-decoration:none}
+.toc a span{color:var(--or2);font-weight:700}
+.steps{max-width:760px}
+.step{display:grid;grid-template-columns:52px minmax(0,1fr);gap:0 20px}
+.step+.step{margin-top:clamp(48px,6vw,72px)}
+.num{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--or);color:#fff;font-weight:700;font-size:20px;box-shadow:0 8px 20px rgba(234,115,32,.3)}
+.step h2{padding-top:6px}
+.step p{color:#d1d1d6;margin:14px 0 0}
+.step ul,.step ol{margin:14px 0 0;padding-left:22px;color:#d1d1d6;display:grid;gap:8px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}
+.card{border-radius:18px;padding:20px;background:var(--card);box-shadow:0 0 0 1px var(--line);display:flex;flex-direction:column;gap:8px}
+.card p{margin:0;color:var(--mute);font-size:15px}
+.card .btn{margin-top:auto;align-self:flex-start}
+.tip{margin-top:18px;padding:14px 18px;border-radius:14px;background:rgba(234,115,32,.1);box-shadow:inset 3px 0 0 var(--or);color:#e5e5ea;font-size:15px}
+.warn{background:rgba(255,95,87,.1);box-shadow:inset 3px 0 0 var(--r)}
+.etch{margin-top:20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;counter-reset:e}
+.etch div{border-radius:16px;padding:18px;background:var(--card);box-shadow:0 0 0 1px var(--line);font-size:15px;color:var(--mute)}
+.etch b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+.etch div::before{counter-increment:e;content:counter(e);display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(234,115,32,.18);color:var(--or2);font-weight:700;font-size:14px;margin-bottom:10px}
+table{width:100%;border-collapse:collapse;margin-top:20px;font-size:15px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:500}
+td:nth-child(2),td:nth-child(3){font-family:"DM Mono",monospace;color:var(--or2);white-space:nowrap}
+.code{margin-top:18px;border-radius:14px;background:#0b0b0c;box-shadow:0 0 0 1px var(--line);overflow:hidden}
+.code .tb{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;background:#1a1a1c}
+.code .tb i{width:12px;height:12px;border-radius:50%}
+.code .tb i:nth-child(1){background:var(--r)}.code .tb i:nth-child(2){background:var(--y)}.code .tb i:nth-child(3){background:var(--g)}
+.code .tb button{margin-left:auto;min-height:30px;padding:0 12px;border-radius:8px;border:0;background:rgba(255,255,255,.08);color:var(--ink);font:500 13px "DM Sans",sans-serif;cursor:pointer}
+.code pre{margin:0;padding:16px 18px;font-size:15px;line-height:1.7;overflow-x:auto;color:#e5e5ea}
+details{border-radius:14px;background:var(--card);box-shadow:0 0 0 1px var(--line);padding:0 18px}
+details+details{margin-top:10px}
+summary{cursor:pointer;padding:16px 0;font-weight:500;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";color:var(--or2);font-size:20px;line-height:1}
+details[open] summary::after{content:"−"}
+details p{margin:0 0 16px;color:var(--mute);font-size:15px}
+
+footer{border-top:1px solid var(--line);padding:48px max(5vw,16px) 36px;color:var(--mute);font-size:15px}
+footer .cols{display:grid;grid-template-columns:1.4fr repeat(3,minmax(0,1fr));gap:32px}
+footer .brand{font-size:16px;margin-bottom:12px}
+footer h4{margin:0 0 12px;color:var(--ink);font-size:15px}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+footer ul a{color:var(--mute);display:inline-block;padding:6px 0}footer ul a:hover{color:var(--or2)}
+footer small{display:block;font-size:13px;color:#8e8e93}
+footer .legal{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);font-size:13px}
+
+@media(max-width:960px){.layout{grid-template-columns:minmax(0,1fr)}.toc{display:none}}
+@media(max-width:860px){footer .cols{grid-template-columns:repeat(2,minmax(0,1fr))}footer .cols>:first-child{grid-column:1/-1}}
+@media(max-width:600px){
+  .nav .back span{display:none}
+  .flow{grid-template-columns:minmax(0,1fr)}.flow .arr{width:12px;height:36px;justify-self:center}
+  .flow .arr b{background:linear-gradient(180deg,transparent,var(--or),transparent);animation-name:down}
+  .flow svg{width:110px}
+  .step{grid-template-columns:minmax(0,1fr)}.num{margin-bottom:14px;width:44px;height:44px;font-size:18px}
+  .cards,.etch{grid-template-columns:minmax(0,1fr)}
+  table{font-size:14px}th,td{padding:10px 8px}
+}
+@keyframes down{from{transform:translateY(-100%)}to{transform:translateY(100%)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="assets/logo.png" alt="">ViskooOS</a>
+    <a class="btn sec back" href="index.html">← <span>Voltar ao início</span></a>
+  </div>
+</header>
+
+<main>
+<section class="band hero">
+  <div class="wrap">
+    <h1>Crie o pendrive de instalação</h1>
+    <p class="lead">Ainda não tem o Ubuntu ou o Cutefish no computador? Em seis passos você baixa o sistema, grava no pendrive, instala e deixa tudo com o visual ViskooOS.</p>
+    <div class="flow" aria-label="Arquivo ISO, gravado no pendrive, iniciado no computador">
+      <figure>
+        <svg viewBox="0 0 120 140" aria-hidden="true"><path d="M18 10h58l26 26v94a8 8 0 0 1-8 8H18a8 8 0 0 1-8-8V18a8 8 0 0 1 8-8z" fill="#2c2c2e"/><path d="M76 10v20a6 6 0 0 0 6 6h20z" fill="#48484a"/><rect x="24" y="92" width="58" height="26" rx="8" fill="#ea7320"/><text x="53" y="111" text-anchor="middle" font-family="DM Mono,monospace" font-size="16" font-weight="500" fill="#fff">.iso</text><circle cx="53" cy="60" r="18" fill="none" stroke="#a1a1a6" stroke-width="5"/><circle cx="53" cy="60" r="5" fill="#a1a1a6"/></svg>
+        <figcaption>1. Baixe o sistema</figcaption>
+      </figure>
+      <div class="arr"><b></b></div>
+      <figure>
+        <svg viewBox="0 0 120 140" aria-hidden="true"><rect x="40" y="6" width="40" height="34" rx="4" fill="#8e8e93"/><rect x="50" y="14" width="8" height="8" rx="1.5" fill="#3a3a3c"/><rect x="62" y="14" width="8" height="8" rx="1.5" fill="#3a3a3c"/><rect x="28" y="36" width="64" height="98" rx="14" fill="#ea7320"/><rect x="28" y="36" width="64" height="20" rx="10" fill="#ff8a3d"/><circle cx="60" cy="100" r="7" fill="#fff" opacity=".9"/></svg>
+        <figcaption>2. Grave no pendrive</figcaption>
+      </figure>
+      <div class="arr"><b></b></div>
+      <figure>
+        <svg viewBox="0 0 160 140" aria-hidden="true"><rect x="10" y="10" width="140" height="92" rx="10" fill="#2c2c2e"/><rect x="18" y="18" width="124" height="76" rx="5" fill="#000"/><path d="M68 44h24l-12 26z" fill="#ea7320"/><rect x="62" y="80" width="36" height="3" rx="1.5" fill="#fff" opacity=".8"/><path d="M0 110h160l-10 18H10z" fill="#3a3a3c"/></svg>
+        <figcaption>3. Inicie e instale</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:clamp(24px,3vw,40px)">
+  <div class="wrap layout">
+    <nav class="toc" aria-label="Passos">
+      <a href="#baixar"><span>1</span>Baixe o sistema</a>
+      <a href="#etcher"><span>2</span>Instale o Etcher</a>
+      <a href="#gravar"><span>3</span>Grave o pendrive</a>
+      <a href="#boot"><span>4</span>Inicie pelo pendrive</a>
+      <a href="#instalar"><span>5</span>Instale o sistema</a>
+      <a href="#viskooos"><span>6</span>Aplique o ViskooOS</a>
+      <a href="#problemas"><span>?</span>Problemas comuns</a>
+    </nav>
+
+    <div class="steps">
+      <div class="tip">Você vai precisar de um <b>pendrive de 8 GB ou mais</b>, outro computador com internet para gravar e um <b>backup dos seus arquivos</b>: a instalação pode apagar o disco.</div>
+
+      <article class="step" id="baixar" style="margin-top:40px">
+        <div class="num">1</div>
+        <div>
+          <h2>Baixe o sistema</h2>
+          <p>Escolha a base e baixe o arquivo de imagem, que termina em <code>.iso</code>. Baixe sempre do site oficial.</p>
+          <div class="cards">
+            <div class="card"><h3>Ubuntu Desktop</h3><p>A base mais usada, com GNOME. O ViskooOS foi testado no Ubuntu 26.10.</p><a class="btn pri" href="https://ubuntu.com/download/desktop">Baixar no ubuntu.com</a></div>
+            <div class="card"><h3>Cutefish</h3><p>Desktop leve e bonito sobre o Debian 13, para computadores amd64 e arm64.</p><a class="btn pri" href="https://cutefish.org">Baixar no cutefish.org</a></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="step" id="etcher">
+        <div class="num">2</div>
+        <div>
+          <h2>Instale o balenaEtcher</h2>
+          <p>O balenaEtcher é um programa gratuito que grava a imagem no pendrive do jeito certo. Funciona no Windows, no macOS e no Linux.</p>
+          <ul><li><b>Windows:</b> baixe o instalador e abra.</li><li><b>macOS:</b> baixe o <code>.dmg</code> e arraste para Aplicativos.</li><li><b>Linux:</b> baixe o <code>.AppImage</code> (ou o <code>.deb</code>) e abra.</li></ul>
+          <p><a class="btn pri" href="https://etcher.balena.io">Baixar o balenaEtcher</a></p>
+          <div class="tip">Não copie o <code>.iso</code> para o pendrive arrastando o arquivo: assim ele não dá boot. É preciso gravar com o Etcher.</div>
+        </div>
+      </article>
+
+      <article class="step" id="gravar">
+        <div class="num">3</div>
+        <div>
+          <h2>Grave o pendrive</h2>
+          <p>Conecte o pendrive, abra o balenaEtcher e siga as três etapas da tela:</p>
+          <div class="etch">
+            <div><b>Flash from file</b>Escolha o arquivo <code>.iso</code> que você baixou.</div>
+            <div><b>Select target</b>Escolha o pendrive. Confira o nome e o tamanho.</div>
+            <div><b>Flash!</b>Confirme a senha, se pedir, e espere gravar e validar.</div>
+          </div>
+          <div class="tip warn">Tudo o que estiver no pendrive será apagado. Confira duas vezes se escolheu o pendrive, e não um HD externo.</div>
+          <p>Quando aparecer <b>Flash Complete!</b>, o pendrive está pronto. Pode fechar o Etcher e remover o pendrive.</p>
+        </div>
+      </article>
+
+      <article class="step" id="boot">
+        <div class="num">4</div>
+        <div>
+          <h2>Inicie o computador pelo pendrive</h2>
+          <p>Com o pendrive conectado, ligue o computador e aperte várias vezes a tecla do <b>menu de boot</b> logo que a marca do fabricante aparecer. Escolha o pendrive na lista (às vezes aparece como <i>UEFI: nome do pendrive</i>).</p>
+          <table>
+            <thead><tr><th>Fabricante</th><th>Menu de boot</th><th>Configuração (BIOS)</th></tr></thead>
+            <tbody id="keys"></tbody>
+          </table>
+          <p style="font-size:15px;color:var(--mute)">São as teclas mais comuns: podem mudar conforme o modelo. Se nenhuma funcionar, procure "menu de boot" junto com o modelo do seu computador.</p>
+          <div class="tip">Se o pendrive não aparecer, entre na configuração (BIOS/UEFI) e confira se o boot por USB está ligado. Se mesmo assim não iniciar, desligue o <b>Secure Boot</b> temporariamente.</div>
+        </div>
+      </article>
+
+      <article class="step" id="instalar">
+        <div class="num">5</div>
+        <div>
+          <h2>Teste e instale</h2>
+          <ol>
+            <li>No menu do pendrive, escolha <b>Experimentar</b> ou <b>Instalar</b>. Experimentar roda o sistema sem mexer no seu disco.</li>
+            <li>Gostou? Abra o instalador na área de trabalho.</li>
+            <li>Escolha o idioma, o teclado e a rede.</li>
+            <li>Escolha como instalar: <b>apagar o disco</b> (o mais simples) ou <b>ao lado do Windows</b>, para escolher o sistema ao ligar.</li>
+            <li>Crie seu usuário e senha e espere terminar.</li>
+            <li>Reinicie e tire o pendrive quando o sistema pedir.</li>
+          </ol>
+        </div>
+      </article>
+
+      <article class="step" id="viskooos">
+        <div class="num">6</div>
+        <div>
+          <h2>Aplique o ViskooOS</h2>
+          <p>Já no sistema novo, conectado à internet, abra o terminal e rode:</p>
+          <div class="code"><div class="tb"><i></i><i></i><i></i><button type="button" id="copy">Copiar</button></div>
+<pre id="cmd">sudo apt install -y git
+git clone https://github.com/josiasviskoo/ViskooOS-Linux-Patch.git
+cd ViskooOS-Linux-Patch/ViskooOS-Ubuntu    # no Cutefish: ViskooOS-Cutefish
+bash install.sh</pre></div>
+          <p>Depois, se quiser, instale os aplicativos com <code>bash install-apps.sh</code>. <a href="index.html#instalar">Ver todas as opções de instalação</a>.</p>
+        </div>
+      </article>
+
+      <section id="problemas" style="margin-top:clamp(56px,7vw,88px)">
+        <h2 style="margin-bottom:20px">Problemas comuns</h2>
+        <details><summary>O Etcher diz que a validação falhou</summary><p>Grave de novo. Se repetir, troque de porta USB ou de pendrive: pendrives velhos costumam falhar. Também vale baixar o <code>.iso</code> outra vez, porque o download pode ter vindo incompleto.</p></details>
+        <details><summary>O computador liga direto no Windows</summary><p>A tecla do menu de boot foi apertada tarde. Reinicie e aperte várias vezes logo no começo. No Windows 11 dá para ir por Configurações → Sistema → Recuperação → Inicialização avançada → Usar um dispositivo.</p></details>
+        <details><summary>O pendrive não aparece no menu de boot</summary><p>Ligue o boot por USB na BIOS/UEFI, tente outra porta (de preferência direto no computador, sem hub) e, se precisar, desligue o Secure Boot.</p></details>
+        <details><summary>Tela preta depois de escolher o pendrive</summary><p>Em algumas placas de vídeo NVIDIA, escolha a opção de vídeo seguro (safe graphics) no menu do pendrive. Depois de instalado, instale o driver da placa.</p></details>
+        <details><summary>Posso usar no Mac?</summary><p>Dá para gravar o pendrive no Mac com o Etcher. Mas os Macs com chip Apple (M1 em diante) não iniciam o Ubuntu nem o Cutefish por pendrive. Macs com Intel iniciam segurando a tecla Option ao ligar.</p></details>
+        <details><summary>Quero meu pendrive de volta</summary><p>Depois de instalar, formate o pendrive normalmente pelo sistema (no Ubuntu, pelo app Discos) e ele volta a guardar arquivos.</p></details>
+      </section>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><span class="brand"><img src="assets/logo.png" alt="">ViskooOS</span>
+        O visual ViskooOS para o Ubuntu GNOME e o Cutefish. Gratuito e de código aberto.</div>
+      <div><h4>Baixe o sistema</h4><ul>
+        <li><a href="https://ubuntu.com/download/desktop">Ubuntu Desktop<small>ubuntu.com</small></a></li>
+        <li><a href="https://cutefish.org">Cutefish<small>cutefish.org</small></a></li></ul></div>
+      <div><h4>Crie o pendrive</h4><ul>
+        <li><a href="https://etcher.balena.io">balenaEtcher<small>etcher.balena.io</small></a></li>
+        <li><a href="pendrive.html">Passo a passo do pendrive</a></li></ul></div>
+      <div><h4>Projeto</h4><ul>
+        <li><a href="https://github.com/josiasviskoo/ViskooOS-Linux-Patch">GitHub</a></li>
+        <li><a href="https://viskoo.com.br">viskoo.com.br</a></li></ul></div>
+    </div>
+    <p class="legal">Temas, ícones e cursores de terceiros seguem as licenças dos seus autores. Fontes DM Sans e DM Mono: SIL OFL. Ubuntu, Cutefish e balenaEtcher pertencem aos seus donos.</p>
+  </div>
+</footer>
+
+<script>
+{
+const keys=[["Dell","F12","F2"],["HP","Esc → F9","Esc → F10"],["Lenovo","F12","F2 / F1"],["Acer","F12","F2"],["Asus","Esc / F8","F2 / Del"],["Samsung","Esc / F10","F2"],["Positivo","F7","Del / F2"],["MSI","F11","Del"],["Gigabyte","F12","Del"],["Mac com Intel","Option","—"]];
+document.getElementById('keys').innerHTML=keys.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+const b=document.getElementById('copy');
+b.onclick=async()=>{try{await navigator.clipboard.writeText(document.getElementById('cmd').textContent);b.textContent='Copiado'}catch(e){b.textContent='Selecione e copie'}setTimeout(()=>b.textContent='Copiar',1800)};
+}
+</script>
+</body>
+</html>

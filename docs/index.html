@@ -159,9 +159,15 @@ h3{font-size:22px;letter-spacing:-.01em}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:40px;text-align:left}
 .steps div{color:var(--mute);font-size:15px}.steps b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
 
-footer{border-top:1px solid var(--line);padding:36px max(5vw,16px);color:var(--mute);font-size:14px}
-footer .wrap{display:flex;gap:16px 28px;align-items:center;flex-wrap:wrap}
-footer .brand{font-size:16px}footer nav{display:flex;gap:20px;margin-left:auto;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);padding:48px max(5vw,16px) 36px;color:var(--mute);font-size:15px;background:var(--bg)}
+footer .cols{display:grid;grid-template-columns:1.4fr repeat(3,minmax(0,1fr));gap:32px}
+footer .brand{font-size:16px;margin-bottom:12px}
+footer h4{margin:0 0 12px;color:var(--ink);font-size:15px}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+footer ul a{color:var(--mute);display:inline-block;padding:6px 0}footer ul a:hover{color:var(--or2)}
+footer small{display:block;font-size:13px;color:#8e8e93}
+footer .legal{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);font-size:13px}
+@media(max-width:860px){footer .cols{grid-template-columns:repeat(2,minmax(0,1fr))}footer .cols>:first-child{grid-column:1/-1}}
 
 @media(max-width:860px){.feat,.vers{grid-template-columns:minmax(0,1fr)}.feat.flip>:first-child{order:0}.steps{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){
@@ -183,7 +189,7 @@ footer .brand{font-size:16px}footer nav{display:flex;gap:20px;margin-left:auto;f
   <div class="wrap">
     <a class="brand" href="#topo"><img src="assets/logo.png" alt="">ViskooOS</a>
     <nav aria-label="Seções">
-      <a href="#recursos">Recursos</a><a href="#papeis">Papéis de parede</a><a href="#versoes">Versões</a><a href="#apps">Apps</a><a href="#instalar">Instalar</a>
+      <a href="#recursos">Recursos</a><a href="#papeis">Papéis de parede</a><a href="#versoes">Versões</a><a href="#apps">Apps</a><a href="#instalar">Instalar</a><a href="pendrive.html">Pendrive</a>
     </nav>
     <a class="btn pri" href="#instalar">Instalar</a>
   </div>
@@ -316,6 +322,7 @@ footer .brand{font-size:16px}footer nav{display:flex;gap:20px;margin-left:auto;f
   <div class="wrap center">
     <h2>Instale em um minuto</h2>
     <p class="lead" style="margin-top:14px">Abra o terminal dentro da sessão gráfica, como usuário comum. O script pede a senha quando precisa.</p>
+    <p class="note">Ainda não tem o Ubuntu ou o Cutefish instalado? <a href="pendrive.html">Veja como criar o pendrive de instalação</a>.</p>
     <div class="inst">
       <div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-os="Ubuntu">Ubuntu</button><button type="button" role="tab" aria-selected="false" data-os="Cutefish">Cutefish</button></div>
       <div class="code"><div class="tb"><i></i><i></i><i></i><button type="button" id="copy">Copiar</button></div><pre id="cmd"></pre></div>
@@ -336,9 +343,20 @@ footer .brand{font-size:16px}footer nav{display:flex;gap:20px;margin-left:auto;f
 
 <footer>
   <div class="wrap">
-    <span class="brand"><img src="assets/logo.png" alt="">ViskooOS</span>
-    <span>Temas, ícones e cursores de terceiros seguem as licenças dos seus autores. Fontes DM Sans e DM Mono: SIL OFL.</span>
-    <nav><a href="https://github.com/josiasviskoo/ViskooOS-Linux-Patch">GitHub</a><a href="https://viskoo.com.br">viskoo.com.br</a></nav>
+    <div class="cols">
+      <div><span class="brand"><img src="assets/logo.png" alt="">ViskooOS</span>
+        O visual ViskooOS para o Ubuntu GNOME e o Cutefish. Gratuito e de código aberto.</div>
+      <div><h4>Baixe o sistema</h4><ul>
+        <li><a href="https://ubuntu.com/download/desktop">Ubuntu Desktop<small>ubuntu.com</small></a></li>
+        <li><a href="https://cutefish.org">Cutefish<small>cutefish.org</small></a></li></ul></div>
+      <div><h4>Crie o pendrive</h4><ul>
+        <li><a href="https://etcher.balena.io">balenaEtcher<small>etcher.balena.io</small></a></li>
+        <li><a href="pendrive.html">Passo a passo do pendrive</a></li></ul></div>
+      <div><h4>Projeto</h4><ul>
+        <li><a href="https://github.com/josiasviskoo/ViskooOS-Linux-Patch">GitHub</a></li>
+        <li><a href="https://viskoo.com.br">viskoo.com.br</a></li></ul></div>
+    </div>
+    <p class="legal">Temas, ícones e cursores de terceiros seguem as licenças dos seus autores. Fontes DM Sans e DM Mono: SIL OFL. Os nomes e ícones dos aplicativos pertencem aos seus donos.</p>
   </div>
 </footer>
 
