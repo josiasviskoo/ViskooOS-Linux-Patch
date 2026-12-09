@@ -130,6 +130,7 @@ h3{font-size:22px;letter-spacing:-.01em}
 .ver dt{color:var(--mute)}.ver dd{margin:0}
 
 /* apps */
+.osnote{max-width:720px;margin:14px auto 0;font-size:15px;color:var(--mute)}
 .cats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:32px}
 .cats button{min-height:44px;padding:0 16px;border-radius:999px;border:0;background:rgba(255,255,255,.07);color:#d1d1d6;font:500 15px "DM Sans",sans-serif;cursor:pointer}
 .cats button[aria-pressed=true]{background:var(--or);color:#fff}
@@ -313,6 +314,8 @@ footer .legal{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);
   <div class="wrap center">
     <h2>ViskooOS Apps</h2>
     <p class="lead" style="margin-top:14px">Marque o que quer e instale tudo de uma vez, com barra de progresso real. Se um app falhar, só ele para e a fila continua.</p>
+    <div class="tabs" role="tablist" aria-label="Sistema" style="margin-top:28px"><button type="button" role="tab" aria-selected="true" data-os="Ubuntu">Ubuntu</button><button type="button" role="tab" aria-selected="false" data-os="Cutefish">Cutefish</button></div>
+    <p class="osnote" id="osNote"></p>
     <div class="cats" id="cats" role="group" aria-label="Filtrar por categoria"></div>
     <div class="grid" id="grid"></div>
   </div>
@@ -389,40 +392,48 @@ $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
 gal.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}if(e.key==='ArrowRight'){e.preventDefault();step(1)}});
 
 // catálogo do ViskooOS Apps (o mesmo do install-apps.sh)
-const A=(n,f)=>[n,f];
-const cat={"Sistema":[A("Atualizar o sistema","update.svg"),A("Flatpak + Flathub","flatpak.svg"),A("Reparar pacotes","repair.svg"),A("App Center","snap-store.svg")],
- "Efeitos":[A("Compiz Magic Lamp","compiz.png"),A("Compiz Liquid","compiz.png"),A("Gerenciador de Extensões","ext-manager.png"),A("Ajustes do GNOME","tweaks.svg")],
+// u = só no Ubuntu, c = só no Cutefish
+const A=(n,f,only="")=>[n,f,only];
+const cat={"Sistema":[A("Atualizar o sistema","update.svg"),A("Flatpak + Flathub","flatpak.svg"),A("Reparar pacotes","repair.svg"),A("App Center","snap-store.svg","u")],
+ "Efeitos":[A("Compiz Magic Lamp","compiz.png","u"),A("Compiz Liquid","compiz.png","u"),A("Gerenciador de Extensões","ext-manager.png","u"),A("Ajustes do GNOME","tweaks.svg","u")],
  "Internet":[A("Google Chrome","chrome.png"),A("Zen Browser","zen.png"),A("FileZilla","filezilla.png")],
  "Comunicação":[A("Discord","discord.png"),A("Slack","slack.png"),A("Telegram","telegram.png")],
  "Multimídia":[A("OBS Studio","obs.png"),A("OpenScreen","openscreen.svg"),A("Kdenlive","kdenlive.png"),A("Pitivi","pitivi.png"),A("VLC","vlc.png"),A("Spotify","spotify.png")],
- "Design":[A("Blender","blender.png"),A("GIMP","gimp.png"),A("Inkscape","inkscape.png"),A("Krita","krita.png"),A("Pinta","pinta.png"),A("Vectr","vectr.svg")],
+ "Design":[A("Blender","blender.png"),A("GIMP","gimp.png"),A("Inkscape","inkscape.png"),A("Krita","krita.png"),A("Pinta","pinta.png"),A("Vectr","vectr.svg","u")],
  "Desenvolvimento":[A("VS Code","vscode.png"),A("DBeaver","dbeaver.png"),A("Postman","postman.png")],
  "Escritório":[A("LibreOffice","libreoffice.png"),A("Mailspring","mailspring.png")],
  "Acesso remoto":[A("AnyDesk","anydesk.png"),A("TeamViewer","teamviewer.svg")],
- "Utilitários":[A("Bottles","bottles.png"),A("VirtualBox","virtualbox.svg")],
+ "Utilitários":[A("Bottles","bottles.png"),A("VirtualBox","virtualbox.svg","u"),A("GNOME Boxes","boxes.png","c")],
+ "IA":[A("Claude","claude.svg","c"),A("Claude Code","claude-code.svg","c"),A("ChatGPT","chatgpt.svg","c"),A("Codex CLI","codex.svg","c")],
  "ArtCraft":[A("ArtCraft Launcher","ac-launcher.svg"),...["PhotoCraft","VectorCraft","FilmCraft","LightCraft","SoundCraft","WordCraft","PdfCraft","DeckCraft","DesignCraft","EffectCraft","FigCraft","GridCraft","CADCraft"].map(n=>A(n,`ac-${n.toLowerCase()}.webp`))]};
-let sel="Todos";
+const notes={Ubuntu:"Catálogo do Ubuntu: inclui o App Center (Snap) e os efeitos Compiz, que são extensões do GNOME.",
+ Cutefish:"Catálogo do Cutefish: sem Snap (só se você instalar o snapd), sem efeitos do GNOME e com a categoria IA. Em computadores arm64, Spotify, Discord, Slack, Bottles e Chrome são pulados."};
+let sel="Todos",os="Ubuntu";
+const forOS=a=>a.filter(([,,o])=>!o||o===(os==="Ubuntu"?"u":"c"));
 const drawApps=()=>{
- $('#cats').innerHTML=["Todos",...Object.keys(cat)].map(c=>`<button type="button" aria-pressed="${c===sel}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
- const items=Object.entries(cat).filter(([c])=>sel==="Todos"||c===sel).flatMap(([c,a])=>a.map(([n,f])=>[n,f,c]));
+ const cats=Object.entries(cat).map(([c,a])=>[c,forOS(a)]).filter(([,a])=>a.length);
+ if(sel!=="Todos"&&!cats.some(([c])=>c===sel))sel="Todos";
+ $('#osNote').textContent=notes[os];
+ $('#cats').innerHTML=["Todos",...cats.map(([c])=>c)].map(c=>`<button type="button" aria-pressed="${c===sel}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+ const items=cats.filter(([c])=>sel==="Todos"||c===sel).flatMap(([c,a])=>a.map(([n,f])=>[n,f,c]));
  $('#grid').innerHTML=items.map(([n,f,c])=>`<div class="app"><img src="assets/apps/${f}" alt="" loading="lazy"><span>${esc(n)}<small>${esc(c)}</small></span></div>`).join('');
 };
 $('#cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.c;drawApps()});
-drawApps();
 
 // comandos de instalação
-let os="Ubuntu";
 const cmdText=()=>`git clone https://github.com/josiasviskoo/ViskooOS-Linux-Patch.git\ncd ViskooOS-Linux-Patch/ViskooOS-${os}\nbash install.sh\nbash install-apps.sh   # opcional: ViskooOS Apps`;
 const drawCmd=()=>{$('#cmd').innerHTML=cmdText().split('\n').map(l=>`<span class="p">$ </span>${esc(l)}`).join('\n')};
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{os=b.dataset.os;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));drawCmd()});
-drawCmd();
-const appCmds=[["bash install-apps.sh","Abre a interface gráfica, com abas, busca e barra de progresso"],
- ["bash install-apps.sh --zenity","Interface simples em janelas zenity"],
- ["bash install-apps.sh --tui","Menu no próprio terminal (whiptail), bom para SSH ou TTY"],
- ["bash install-apps.sh --list","Mostra o catálogo e o que já está instalado"],
- ["bash install-apps.sh --dry-run","Simula a instalação inteira, sem instalar nada"]];
-$('#appCmds').innerHTML=appCmds.map(([c,d],i)=>`<div class="cmd"><code>${esc(c)}</code><span>${esc(d)}</span><button type="button" data-i="${i}">Copiar</button></div>`).join('');
-$('#appCmds').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const t=appCmds[b.dataset.i][0];try{await navigator.clipboard.writeText(t);b.textContent='Copiado'}catch(err){b.textContent='Selecione e copie'}setTimeout(()=>b.textContent='Copiar',1800)});
+const appCmds=[[()=>`cd ViskooOS-Linux-Patch/ViskooOS-${os}`,()=>`Entre na pasta do ${os} (o catálogo de apps é diferente em cada versão)`],
+ [()=>"bash install-apps.sh",()=>"Abre a interface gráfica, com abas, busca e barra de progresso"],
+ [()=>"bash install-apps.sh --zenity",()=>"Interface simples em janelas zenity"],
+ [()=>"bash install-apps.sh --tui",()=>"Menu no próprio terminal (whiptail), bom para SSH ou TTY"],
+ [()=>"bash install-apps.sh --list",()=>`Mostra o catálogo do ${os} e o que já está instalado`],
+ [()=>"bash install-apps.sh --dry-run",()=>"Simula a instalação inteira, sem instalar nada"]];
+const drawAppCmds=()=>{$('#appCmds').innerHTML=appCmds.map(([c,d],i)=>`<div class="cmd"><code>${esc(c())}</code><span>${esc(d())}</span><button type="button" data-i="${i}">Copiar</button></div>`).join('')};
+const setOS=v=>{os=v;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.os===os));drawCmd();drawApps();drawAppCmds()};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setOS(b.dataset.os));
+setOS("Ubuntu");
+$('#appCmds').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const t=appCmds[b.dataset.i][0]();try{await navigator.clipboard.writeText(t);b.textContent='Copiado'}catch(err){b.textContent='Selecione e copie'}setTimeout(()=>b.textContent='Copiar',1800)});
 $('#copy').onclick=async()=>{const b=$('#copy');try{await navigator.clipboard.writeText(cmdText());b.textContent='Copiado'}catch(e){b.textContent='Selecione e copie'}setTimeout(()=>b.textContent='Copiar',1800)};
 }
 </script>
