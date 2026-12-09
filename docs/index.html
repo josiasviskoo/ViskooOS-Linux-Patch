@@ -369,7 +369,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 
 // janela de exemplo
-const mock=[["OBS Studio","Gravação e transmissão","obs.png",1],["OpenScreen","Gravador de tela com zoom","openscreen.svg",1],["Kdenlive","Editor de vídeo","kdenlive.png",0],["VLC","Player de vídeo","vlc.png",1]];
+const mock=[["OBS Studio","Gravação e transmissão","obs.png",1],["OpenScreen","Gravador de tela com zoom","openscreen.png",1],["Kdenlive","Editor de vídeo","kdenlive.png",0],["VLC","Player de vídeo","vlc.png",1]];
 $('#mockList').innerHTML=mock.map(([n,d,f,on])=>`<div class="row"><img class="ic" src="assets/apps/${f}" alt=""><span class="t">${n}<small>${d}</small></span><span class="chk${on?' on':''}"></span></div>`).join('')+
  `<div class="prog">Instalando OpenScreen<div class="bar"><b></b></div></div>`;
 
@@ -398,7 +398,7 @@ const cat={"Sistema":[A("Atualizar o sistema","update.svg"),A("Flatpak + Flathub
  "Efeitos":[A("Compiz Magic Lamp","compiz.png","u"),A("Compiz Liquid","compiz.png","u"),A("Gerenciador de Extensões","ext-manager.png","u"),A("Ajustes do GNOME","tweaks.svg","u")],
  "Internet":[A("Google Chrome","chrome.png"),A("Zen Browser","zen.png"),A("FileZilla","filezilla.png")],
  "Comunicação":[A("Discord","discord.png"),A("Slack","slack.png"),A("Telegram","telegram.png")],
- "Multimídia":[A("OBS Studio","obs.png"),A("OpenScreen","openscreen.svg"),A("Kdenlive","kdenlive.png"),A("Pitivi","pitivi.png"),A("VLC","vlc.png"),A("Spotify","spotify.png")],
+ "Multimídia":[A("OBS Studio","obs.png"),A("OpenScreen","openscreen.png"),A("Kdenlive","kdenlive.png"),A("Pitivi","pitivi.png"),A("VLC","vlc.png"),A("Spotify","spotify.png")],
  "Design":[A("Blender","blender.png"),A("GIMP","gimp.png"),A("Inkscape","inkscape.png"),A("Krita","krita.png"),A("Pinta","pinta.png"),A("Vectr","vectr.svg","u")],
  "Desenvolvimento":[A("VS Code","vscode.png"),A("DBeaver","dbeaver.png"),A("Postman","postman.png")],
  "Escritório":[A("LibreOffice","libreoffice.png"),A("Mailspring","mailspring.png")],
