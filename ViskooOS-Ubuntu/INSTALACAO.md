@@ -2,7 +2,7 @@
 
 Pasta auto-instalável para deixar um **Ubuntu recém-instalado** com o visual ViskooOS: tema escuro estilo macOS, cursor Bibata, wallpaper próprio, tema do painel (GNOME Shell) e **logo ViskooOS na tela de boot**. Tudo pode ser desfeito com `uninstall.sh`.
 
-> Testado como referência em: **Ubuntu 26.10 · GNOME Shell 51 · Wayland**.
+> **Padrão: Ubuntu LTS** — referência **Ubuntu 26.04 LTS · GNOME Shell 50 · Wayland**. Funciona também nas versões intermediárias (testado no Ubuntu 26.10 · GNOME Shell 51).
 
 ---
 
@@ -235,7 +235,21 @@ update-alternatives --query default.plymouth | grep Value   # tema de boot ativo
 
 ## Instalador de aplicativos (ViskooOS Apps)
 
-Escolha numa lista os apps que quer e ele instala tudo sozinho. Cada app tem **várias fontes em ordem de preferência** (quase sempre **Flatpak/Flathub** primeiro, depois APT do Ubuntu e Snap; .deb oficial quando é o melhor caminho, como Chrome e VS Code). Depois de cada tentativa ele **confere se o app ficou instalado**; se não ficou, tenta a próxima fonte. Cada app roda **isolado, num processo próprio**: se der erro, travar ou passar do tempo, só ele para (o dpkg é recuperado sozinho) e a fila segue com os próximos.
+Escolha numa lista os apps que quer e ele instala tudo sozinho. Cada app tem **várias fontes em ordem de preferência**, e a primeira é sempre o **pacote oficial de quem faz o app**, na versão mais recente:
+
+| Fonte principal | Apps |
+|---|---|
+| `.deb` do site oficial | Google Chrome, VS Code, Discord, Slack, Mailspring, DBeaver, TeamViewer, ChatGPT |
+| `.deb` da última versão nas GitHub Releases oficiais | OpenScreen (`getopenscreen/openscreen`, site getopenscreen.com) |
+| Repositório APT oficial do fabricante | Spotify, AnyDesk, Claude, VirtualBox (Oracle), ArtCraft |
+| PPA oficial do projeto | OBS Studio, Inkscape, LibreOffice (LibreOffice Fresh) |
+| Flatpak/Snap publicado pelo próprio projeto | GIMP, Krita, Kdenlive, VLC, Pitivi, Pinta, Zen, Bottles (Flathub); Blender, Postman (Snap) |
+
+O **APT do Ubuntu**, que costuma trazer versões antigas, fica sempre por último, só como reserva. Um PPA ou repositório que ainda não tenha a versão do seu Ubuntu é pulado na hora (vai para a próxima fonte).
+
+**Atualizar:** marque de novo um app que já está instalado por `.deb`, APT, PPA ou repositório oficial e ele vai para a **última versão da fonte oficial** (no OpenScreen, ele compara a versão instalada com a do GitHub e só baixa se houver uma mais nova). Apps em Flatpak e Snap se atualizam sozinhos. *Atualizar o sistema* também confere os `.deb` das GitHub Releases.
+
+Depois de cada tentativa ele **confere se o app ficou instalado**; se não ficou, tenta a próxima fonte. Cada app roda **isolado, num processo próprio**: se der erro, travar ou passar do tempo, só ele para (o dpkg é recuperado sozinho) e a fila segue com os próximos.
 
 Antes dos apps, o passo **Preparando o sistema** pausa o PackageKit durante a instalação (ele pegava a trava do APT e dava `Não foi possível obter a trava /var/lib/apt/lists/lock`), espera outros instaladores terminarem, conserta instalações interrompidas (`dpkg --configure -a`) e instala o `curl` se faltar.
 
@@ -253,10 +267,11 @@ bash install-apps.sh --list     # mostra o catálogo e o que já está instalado
 - **Tela de instalação:** barra do app atual com a porcentagem real (download e instalação de APT, Flatpak, Snap e .deb), barra geral, fila com o status de cada app, botões **Pular este app** e **Cancelar o restante**. No fim: **Tentar de novo as que falharam**, e um botão em cada item com problema mostra o que aconteceu.
 - **ArtCraft** (getartcraft.com/apps): Launcher, PhotoCraft, VectorCraft, FilmCraft, LightCraft, PdfCraft, EffectCraft, DesignCraft, FigCraft, WordCraft, SoundCraft, DeckCraft, CADCraft e GridCraft, instalados pelo repositório APT oficial `https://getartcraft.com/apt` (os .deb vêm das GitHub Releases da ArtCraft) e, como reserva, pelo Flatpak `artcraft-oci` (em 03/11/2026 o índice Flatpak deles respondia erro 503). **Atenção:** o repositório APT da ArtCraft ainda **não é assinado** (`trusted=yes`), então o APT não consegue verificar a origem dos pacotes.
 - **IA:** **Claude** (repositório APT oficial da Anthropic), **ChatGPT** (`.deb` oficial da OpenAI, em prévia; ele mesmo cria o repositório de atualizações), **Claude Code** e **Codex CLI**. Os dois CLIs usam os instaladores oficiais, que rodam como **seu usuário** (sem senha) e põem o comando em `~/.local/bin`. Se o `claude`/`codex` não for encontrado depois, abra um terminal novo.
-- **AnyDesk** vem do repositório APT oficial (deb.anydesk.com); **LibreOffice** via APT com idioma pt-BR; **FileZilla** via Flathub.
-- A senha é pedida **uma vez** (janela do sistema). Apps já instalados aparecem como *✔ instalado* e vêm desmarcados.
+- **AnyDesk** vem do repositório APT oficial (deb.anydesk.com); **LibreOffice** pelo PPA LibreOffice Fresh, com idioma pt-BR; **FileZilla** via Flathub.
+- **OpenScreen** mudou de casa: o projeto agora é `github.com/getopenscreen/openscreen` (o repositório antigo, `siddharthvaddem/openscreen`, parou na 1.5.0). Quem tem a 1.5.0 instalada é atualizado para a versão nova (o pacote tem o mesmo nome, `openscreen`). Só existe para amd64.
+- A senha é pedida **uma vez** (janela do sistema). Apps já instalados aparecem como *Instalado* e vêm desmarcados (marque para atualizar).
 - **Efeitos Compiz:** *Compiz Liquid* (janelas gelatinosas) e *Compiz Magic Lamp* (minimizar estilo lâmpada) são extensões do GNOME. O instalador pede ao próprio GNOME Shell para instalar: aparece uma confirmação do GNOME e o efeito **ativa na hora**, sem sair da sessão. Se a confirmação for recusada, instala pelo .zip, e aí ativa depois de sair e entrar na sessão. *Gerenciador de Extensões* e *Ajustes do GNOME* também estão na categoria Efeitos, para ajustar a intensidade.
 - Substituições: Atom → **VS Code** (Atom foi descontinuado), PlayOnLinux → **Bottles**; Pitivi e FileZilla vêm do Flathub. Pingendo não existe mais.
 - Log: `~/.local/share/viskooos/install-apps.log` (mostra cada fonte tentada e por qual o app foi instalado). A parte root também grava em `/var/log/viskooos-apps.log`, então a instalação continua registrada mesmo se a janela for fechada.
-- Para mudar a ordem das fontes de um app, edite a última coluna do `CATALOG` (ex.: `flatpak:org.videolan.VLC apt:vlc snap:vlc`).
+- Para mudar a ordem das fontes de um app, edite a última coluna do `CATALOG` (ex.: `flatpak:org.videolan.VLC snap:vlc apt:vlc`). Tipos de fonte: `deb:pacote=URL`, `gh:pacote=dono/repo`, `ppa:dono/ppa=pacotes`, `fn:` (função `do_*`), `apt:`, `flatpak:`, `snap:`, `acapt:`, `acflat:`, `ext:` e `user:`.
 - Para incluir/remover apps ou mudar os que vêm marcados, edite o bloco `CATALOG` no início do `install-apps.sh` (coluna 2: `1` = marcado por padrão; categoria `Sistema` vai para a aba Sistema, as outras para a aba Apps).

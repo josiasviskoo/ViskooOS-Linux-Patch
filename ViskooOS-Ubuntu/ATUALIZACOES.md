@@ -1,8 +1,32 @@
 # ViskooOS — Atualizações
 
+## 2026-12-11 (2)
+
+- **Cutefish descontinuado:** a pasta `ViskooOS-Cutefish` foi removida. O ViskooOS agora é só Ubuntu/GNOME, com o
+  **Ubuntu LTS como padrão** (referência 26.04 LTS, GNOME 50); as versões intermediárias continuam funcionando.
+- **ViskooOS Apps: sempre a versão mais nova, da fonte oficial.** A ordem das fontes de cada app agora começa pelo
+  pacote oficial do fabricante; o APT do Ubuntu (versões antigas) ficou por último.
+  - `.deb` do site oficial: Discord, Mailspring, DBeaver (novos), além de Chrome, VS Code, TeamViewer e ChatGPT.
+  - Slack (`fn:slack`): pega o link do `.deb` mais recente na página de download do slack.com.
+  - Repositório APT oficial: Spotify (`fn:spotify`, chave `5384CE82BA52C83A`) e VirtualBox (`fn:virtualbox`, Oracle,
+    pacote `virtualbox-7.x` mais novo), além de AnyDesk e Claude.
+  - Nova fonte `ppa:<dono/ppa>=<pacotes>`: OBS (`obsproject/obs-studio`), Inkscape (`inkscape.dev/stable`) e
+    LibreOffice Fresh (`libreoffice/ppa`). Só usa o PPA se ele já tiver a versão do Ubuntu instalado.
+  - Snap oficial na frente para Blender (Blender Foundation) e Postman.
+- **OpenScreen:** o projeto mudou para `github.com/getopenscreen/openscreen` (site getopenscreen.com); o repositório
+  antigo (`siddharthvaddem/openscreen`) parou na 1.5.0 e era de lá que o instalador baixava. Nova fonte
+  `gh:<pacote>=<dono/repo>`: pega o `.deb` da última versão estável para a arquitetura da máquina e só baixa se for
+  mais nova que a instalada.
+- **Apps já instalados são atualizados, não pulados:** se o app veio de `.deb`, APT, PPA ou repositório oficial,
+  marcá-lo de novo instala a última versão da fonte oficial (era por isso que o OpenScreen ficava na 1.5.0).
+  Flatpak e Snap continuam sendo pulados, porque se atualizam sozinhos. *Atualizar o sistema* também confere os
+  `.deb` das GitHub Releases.
+- Landing page e página do pendrive: só Ubuntu (LTS como padrão), sem as abas do Cutefish; o catálogo mostra a
+  fonte de cada app.
+
 ## 2026-12-11
 
-- **Apps de IA no ViskooOS Apps** (categoria IA), como no Cutefish: Claude Desktop (`fn:claude-desktop`,
+- **Apps de IA no ViskooOS Apps** (categoria IA): Claude Desktop (`fn:claude-desktop`,
   repositório APT oficial), ChatGPT (`.deb` oficial amd64/arm64), Claude Code e Codex CLI. Novo tipo de fonte
   `user:<comando>`: roda como o usuário (`--worker-user`, junto com as extensões GNOME), baixa o instalador oficial
   para um arquivo antes de executar e confere o comando no PATH, em `~/.local/bin` e no Node do nvm.

@@ -1,6 +1,6 @@
 # ViskooOS Linux Patch
 
-Kits de personalização que transformam uma instalação recém-feita do **Ubuntu GNOME** ou do **Cutefish** no visual **ViskooOS**: modo escuro com destaque laranja `#ea7320`, botões das janelas coloridos (estilo macOS), ícones com pastas laranja, cursor preto/laranja, fontes DM Sans/DM Mono, papéis de parede próprios, dock flutuante e logo ViskooOS na tela de boot.
+Kit de personalização que transforma uma instalação recém-feita do **Ubuntu GNOME** no visual **ViskooOS**: modo escuro com destaque laranja `#ea7320`, botões das janelas coloridos (estilo macOS), ícones com pastas laranja, cursor preto/laranja, fontes DM Sans/DM Mono, papéis de parede próprios, dock flutuante e logo ViskooOS na tela de boot.
 
 Tudo é instalado por script, com backup das configurações originais, e **pode ser desfeito** com `uninstall.sh`.
 
@@ -10,14 +10,13 @@ Tudo é instalado por script, com backup das configurações originais, e **pode
 
 ---
 
-## Versões
+## Sistema suportado
 
 | Pasta | Sistema | Base |
 |---|---|---|
-| [`ViskooOS-Ubuntu`](ViskooOS-Ubuntu/INSTALACAO.md) | Ubuntu GNOME | Testado no Ubuntu 26.10, GNOME Shell 51, Wayland |
-| [`ViskooOS-Cutefish`](ViskooOS-Cutefish/INSTALACAO.md) | Cutefish atual (cutefish.org) | Debian 13 "trixie", Wayland, `amd64` e `arm64` |
+| [`ViskooOS-Ubuntu`](ViskooOS-Ubuntu/INSTALACAO.md) | Ubuntu com GNOME | **Padrão: Ubuntu LTS** (referência: 26.04 LTS, GNOME Shell 50, Wayland). Funciona também nas versões intermediárias (testado no 26.10, GNOME Shell 51). |
 
-> A versão Cutefish **não serve** para o CutefishOS antigo (2021–2022, Qt/QML + KWin).
+> A versão para Cutefish foi descontinuada em 11/12/2026: o projeto agora é só Ubuntu/GNOME.
 
 ---
 
@@ -42,7 +41,7 @@ Abra o terminal **dentro da sessão gráfica**, como usuário comum (não como r
 
 ```bash
 git clone https://github.com/josiasviskoo/ViskooOS-Linux-Patch.git
-cd ViskooOS-Linux-Patch/ViskooOS-Ubuntu     # ou: cd ViskooOS-Linux-Patch/ViskooOS-Cutefish
+cd ViskooOS-Linux-Patch/ViskooOS-Ubuntu
 bash install.sh
 ```
 
@@ -50,7 +49,7 @@ Depois, reinicie a sessão (ou o computador, para ver a tela de boot).
 
 ### Opções do instalador
 
-As escolhas padrão podem ser trocadas por variáveis de ambiente:
+As escolhas padrão podem ser trocadas por variáveis de ambiente (`GTK_THEME`, `SHELL_THEME`, `ICON_THEME`, `CURSOR_THEME`, `WALLPAPER`, `SKIP_APT`, `SKIP_BOOT`, `SKIP_BRANDING`):
 
 ```bash
 WALLPAPER="liberdade-na-estrada-ao-por-do-sol.png" bash install.sh
@@ -59,18 +58,11 @@ SKIP_BRANDING=1 bash install.sh    # não troca os logos do sistema
 SKIP_APT=1 bash install.sh         # não instala pacotes
 ```
 
-| Versão | Variáveis |
-|---|---|
-| Ubuntu | `GTK_THEME`, `SHELL_THEME`, `ICON_THEME`, `CURSOR_THEME`, `WALLPAPER`, `SKIP_APT`, `SKIP_BOOT`, `SKIP_BRANDING` |
-| Cutefish | `ICON_THEME`, `CURSOR_THEME`, `ACCENT`, `WALLPAPER`, `FONT`, `FIXED_FONT`, `DOCK_ICON_SIZE`, `DOCK_VISIBILITY`, `SKIP_APT`, `SKIP_BOOT`, `SKIP_BRANDING` |
-
-O passo a passo completo de cada versão está no `INSTALACAO.md` da pasta correspondente.
+O passo a passo completo está em [`ViskooOS-Ubuntu/INSTALACAO.md`](ViskooOS-Ubuntu/INSTALACAO.md).
 
 ---
 
 ## Scripts
-
-Cada versão tem os mesmos scripts:
 
 | Script | O que faz |
 |---|---|
@@ -111,7 +103,9 @@ O catálogo:
 | IA | Claude, Claude Code, ChatGPT, Codex CLI |
 | ArtCraft | ArtCraft Launcher e os apps da suíte (PhotoCraft, VectorCraft, FilmCraft, SoundCraft e outros) |
 
-Cada app tenta suas fontes em ordem (por exemplo Flatpak → APT → Snap) e confere se ficou instalado. Cada um roda isolado: se um falhar ou travar, só ele para e a fila continua. Antes de começar, o instalador pausa o PackageKit, espera o APT ficar livre e conserta instalações interrompidas (`dpkg --configure -a`).
+Cada app vem primeiro do **pacote oficial de quem o faz**, na versão mais recente: o `.deb` do site (Chrome, VS Code, Discord, Slack, Mailspring, DBeaver, TeamViewer, ChatGPT), o `.deb` da última versão nas GitHub Releases oficiais (OpenScreen), o repositório APT do fabricante (Spotify, AnyDesk, Claude, VirtualBox) ou o PPA do projeto (OBS, Inkscape, LibreOffice). Quando o próprio projeto publica no Flathub ou na Snap Store (GIMP, Krita, Kdenlive, VLC, Blender…), essa é a fonte. O APT do Ubuntu, que costuma ter versões antigas, fica por último. Se uma fonte falhar, o app tenta a próxima e confere se ficou instalado.
+
+Marcar um app que já está instalado por `.deb`/APT/PPA **atualiza** para a última versão oficial. Cada um roda isolado: se um falhar ou travar, só ele para e a fila continua. Antes de começar, o instalador pausa o PackageKit, espera o APT ficar livre e conserta instalações interrompidas (`dpkg --configure -a`).
 
 Para adicionar ou remover apps, edite o bloco `CATALOG` no início do `install-apps.sh`.
 
@@ -123,28 +117,23 @@ O log fica em `~/.local/share/viskooos/install-apps.log`.
 
 ```
 ViskooOS-Linux-Patch/
-├── ViskooOS-Ubuntu/
-│   ├── INSTALACAO.md        guia completo
-│   ├── ATUALIZACOES.md      histórico de mudanças
-│   ├── install.sh · uninstall.sh · DesViskar-OS.sh
-│   ├── install-apps.sh · viskooos-apps.py
-│   └── ViskooOS/
-│       ├── _.themes/          temas GTK, GNOME Shell, Kvantum e Plank  → ~/.themes
-│       ├── _.icons/           ícones e cursores                        → ~/.icons
-│       ├── viskooos-kit/      build.py: gera o kit ViskooOS (cor, dock, botões)
-│       ├── branding/          logos que substituem os da distribuição
-│       ├── fonts/             DM Sans e DM Mono
-│       ├── wallpapers/        papéis de parede
-│       ├── plymouth/          tela de boot
-│       └── zen/               tema do Zen Browser
-└── ViskooOS-Cutefish/
-    ├── (mesmos scripts e documentos)
+└── ViskooOS-Ubuntu/
+    ├── INSTALACAO.md        guia completo
+    ├── ATUALIZACOES.md      histórico de mudanças
+    ├── install.sh · uninstall.sh · DesViskar-OS.sh
+    ├── install-apps.sh · viskooos-apps.py
     └── ViskooOS/
-        ├── cutefish.sh        funções comuns (D-Bus do Cutefish, backup, gtk.css)
-        └── _.themes · _.icons · fonts · wallpapers · plymouth · branding · zen
+        ├── _.themes/          temas GTK, GNOME Shell, Kvantum e Plank  → ~/.themes
+        ├── _.icons/           ícones e cursores                        → ~/.icons
+        ├── viskooos-kit/      build.py: gera o kit ViskooOS (cor, dock, botões)
+        ├── branding/          logos que substituem os da distribuição
+        ├── fonts/             DM Sans e DM Mono
+        ├── wallpapers/        papéis de parede
+        ├── plymouth/          tela de boot
+        └── zen/               tema do Zen Browser
 ```
 
-### Mudar a cor ou refazer o kit (Ubuntu)
+### Mudar a cor ou refazer o kit
 
 O tema, os ícones e o cursor ViskooOS são gerados por `ViskooOS-Ubuntu/ViskooOS/viskooos-kit/build.py`. Lá dá para trocar o tom de laranja, as cores dos botões das janelas (`BTN_CLOSE`, `BTN_MIN`, `BTN_MAX`) e o tamanho do logo no dock (`DOCK_LOGO_SCALE`).
 
@@ -152,8 +141,7 @@ O tema, os ícones e o cursor ViskooOS são gerados por `ViskooOS-Ubuntu/ViskooO
 
 ## Histórico de mudanças
 
-- [Ubuntu: `ATUALIZACOES.md`](ViskooOS-Ubuntu/ATUALIZACOES.md)
-- [Cutefish: `ATUALIZACOES.md`](ViskooOS-Cutefish/ATUALIZACOES.md)
+- [`ViskooOS-Ubuntu/ATUALIZACOES.md`](ViskooOS-Ubuntu/ATUALIZACOES.md)
 
 ---
 

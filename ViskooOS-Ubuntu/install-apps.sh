@@ -16,7 +16,10 @@
 #     instaladores terminarem, conserta instalações interrompidas (dpkg --configure -a) e garante curl.
 #   • Cada app roda ISOLADO, num processo próprio: se der erro, travar ou estourar o tempo, só ele
 #     para (e o dpkg é recuperado); a fila segue com os próximos. A interface pode pular um app.
-#   • Cada app tenta suas fontes em ordem (ex.: Flatpak → APT → Snap) e CONFERE se ficou instalado.
+#   • Cada app tenta suas fontes em ordem e CONFERE se ficou instalado. A ordem prefere sempre o pacote
+#     OFICIAL do fabricante (.deb do site, repositório APT ou PPA oficial, Flatpak/Snap publicado pelo próprio
+#     projeto); o APT do Ubuntu, que costuma trazer versões antigas, fica por último.
+#   • App já instalado por .deb/APT é ATUALIZADO para a última versão da fonte oficial (não é pulado).
 #   • O progresso real (APT, Flatpak, Snap, downloads) vira marcadores @@PROG para a barra.
 set -uo pipefail
 
@@ -31,30 +34,32 @@ TITLE="ViskooOS Apps"
 # "fontes" = lista separada por espaço, tentada EM ORDEM até uma funcionar e o app aparecer instalado:
 #   flatpak:<id Flathub>      apt:<pacote>[,<pacote>...]   snap:<nome> (tenta normal e --classic)
 #   deb:<pacote>=<URL .deb>   acapt:<pacote> (repositório APT da ArtCraft, getartcraft.com/apt)
+#   gh:<pacote>=<dono/repo>   (.deb da última versão estável publicada nas GitHub Releases oficiais)
+#   ppa:<dono/ppa>=<pacote>[,<pacote>...]   (PPA oficial do projeto; só se tiver a versão deste Ubuntu)
 #   acflat:<id> (Flatpak OCI da ArtCraft)   ext:<UUID extensions.gnome.org>   fn:<função do_*> (como root)
 #   user:<comando> (função user_install_<comando>, roda como o USUÁRIO e instala em ~/.local/bin)
 # Categoria "Sistema" vai para a aba Sistema da interface; as demais, para a aba Apps.
 CATALOG='
-update|1|Sistema|Atualizar o sistema|apt upgrade, snap refresh e flatpak update antes de instalar|fn:update
-flatpak|1|Sistema|Flatpak + Flathub|Suporte a apps Flatpak (fonte principal dos apps abaixo)|fn:flatpak
+update|1|Sistema|Atualizar o sistema|apt upgrade, snap refresh, flatpak update e .deb oficiais do GitHub antes de instalar|fn:update
+flatpak|1|Sistema|Flatpak + Flathub|Suporte a apps Flatpak (Flathub)|fn:flatpak
 repair|0|Sistema|Reparar pacotes|dpkg --configure -a, apt -f install, limpa cache|fn:repair
 snap-store|0|Sistema|App Center (Snap Store)|Loja de aplicativos do Ubuntu|snap:snap-store
 ext-manager|0|Efeitos|Gerenciador de Extensões|Liga, desliga e configura os efeitos Compiz e outras extensões|apt:gnome-shell-extension-manager flatpak:com.mattjakeman.ExtensionManager
 tweaks|0|Efeitos|Ajustes do GNOME|Fontes, temas, botões da janela e animações (GNOME Tweaks)|apt:gnome-tweaks
 compiz-liquid|0|Efeitos|Compiz Liquid|Janelas gelatinosas (wobbly) ao mover e redimensionar|ext:compiz-windows-effect@hermes83.github.com
 compiz-lamp|0|Efeitos|Compiz Magic Lamp|Minimizar com efeito de lâmpada mágica|ext:compiz-alike-magic-lamp-effect@hermes83.github.com
-spotify|0|Multimídia|Spotify|Streaming de música|flatpak:com.spotify.Client snap:spotify
-vlc|0|Multimídia|VLC|Player de vídeo e áudio|flatpak:org.videolan.VLC apt:vlc snap:vlc
-kdenlive|0|Multimídia|Kdenlive|Editor de vídeo|flatpak:org.kde.kdenlive apt:kdenlive snap:kdenlive
+spotify|0|Multimídia|Spotify|Streaming de música (repositório APT oficial do Spotify)|fn:spotify snap:spotify flatpak:com.spotify.Client
+vlc|0|Multimídia|VLC|Player de vídeo e áudio|flatpak:org.videolan.VLC snap:vlc apt:vlc
+kdenlive|0|Multimídia|Kdenlive|Editor de vídeo (Flatpak oficial do KDE)|flatpak:org.kde.kdenlive snap:kdenlive apt:kdenlive
 pitivi|0|Multimídia|Pitivi|Editor de vídeo simples|flatpak:org.pitivi.Pitivi apt:pitivi
-obs|0|Multimídia|OBS Studio|Gravação de tela e live|flatpak:com.obsproject.Studio apt:obs-studio snap:obs-studio
-openscreen|0|Multimídia|OpenScreen|Gravação de tela para demos: zoom automático, fundos e anotações (.deb oficial do GitHub, só amd64)|fn:openscreen
-inkscape|0|Design|Inkscape|Editor vetorial|flatpak:org.inkscape.Inkscape apt:inkscape snap:inkscape
-gimp|0|Design|GIMP|Editor de imagens|flatpak:org.gimp.GIMP apt:gimp snap:gimp
-krita|0|Design|Krita|Pintura digital|flatpak:org.kde.krita apt:krita snap:krita
-blender|0|Design|Blender|Modelagem e animação 3D|flatpak:org.blender.Blender snap:blender apt:blender
+obs|0|Multimídia|OBS Studio|Gravação de tela e live (PPA oficial do OBS)|ppa:obsproject/obs-studio=obs-studio flatpak:com.obsproject.Studio apt:obs-studio
+openscreen|0|Multimídia|OpenScreen|Gravação de tela para demos: zoom automático, fundos e anotações (.deb oficial da última versão, getopenscreen.com)|gh:openscreen=getopenscreen/openscreen
+inkscape|0|Design|Inkscape|Editor vetorial (PPA oficial do Inkscape)|ppa:inkscape.dev/stable=inkscape flatpak:org.inkscape.Inkscape snap:inkscape apt:inkscape
+gimp|0|Design|GIMP|Editor de imagens (Flatpak oficial do GIMP)|flatpak:org.gimp.GIMP snap:gimp apt:gimp
+krita|0|Design|Krita|Pintura digital (Flatpak oficial do KDE)|flatpak:org.kde.krita snap:krita apt:krita
+blender|0|Design|Blender|Modelagem e animação 3D (Snap oficial da Blender Foundation)|snap:blender flatpak:org.blender.Blender apt:blender
 vectr|0|Design|Vectr|Editor vetorial (só existe como snap antigo, sem atualizações)|snap:vectr
-pinta|0|Design|Pinta|Editor de imagens leve (estilo Paint.NET)|flatpak:com.github.PintaProject.Pinta apt:pinta snap:pinta
+pinta|0|Design|Pinta|Editor de imagens leve (estilo Paint.NET)|flatpak:com.github.PintaProject.Pinta snap:pinta apt:pinta
 ac-launcher|0|ArtCraft|ArtCraft Launcher|Instala e atualiza todos os apps ArtCraft|acapt:artcraft-launcher acflat:ai.storyteller.artcraft-launcher
 ac-photocraft|0|ArtCraft|PhotoCraft|Editor de imagens (alfa)|acapt:photocraft acflat:ai.storyteller.photocraft
 ac-vectorcraft|0|ArtCraft|VectorCraft|Ilustração vetorial|acapt:vectorcraft acflat:ai.storyteller.vectorcraft
@@ -69,20 +74,20 @@ ac-soundcraft|0|ArtCraft|SoundCraft|Gravação, edição e mixagem de áudio|aca
 ac-deckcraft|0|ArtCraft|DeckCraft|Apresentações de slides|acapt:deckcraft acflat:ai.storyteller.deckcraft
 ac-cadcraft|0|ArtCraft|CADCraft|Desenho técnico e CAD|acapt:cadcraft acflat:ai.storyteller.cadcraft
 ac-gridcraft|0|ArtCraft|GridCraft|Planilhas e análise de dados|acapt:gridcraft acflat:ai.storyteller.gridcraft
-libreoffice|0|Escritório|LibreOffice|Suíte de escritório completa (em português)|apt:libreoffice,libreoffice-l10n-pt-br,libreoffice-help-pt-br flatpak:org.libreoffice.LibreOffice snap:libreoffice
-mailspring|0|Escritório|Mailspring|Cliente de e-mail|flatpak:com.getmailspring.Mailspring snap:mailspring
-slack|0|Comunicação|Slack|Chat de equipes|flatpak:com.slack.Slack snap:slack
-discord|0|Comunicação|Discord|Chat de voz e texto|flatpak:com.discordapp.Discord snap:discord
-telegram|0|Comunicação|Telegram|Mensageiro|flatpak:org.telegram.desktop apt:telegram-desktop snap:telegram-desktop
+libreoffice|0|Escritório|LibreOffice|Suíte de escritório completa, em português (PPA LibreOffice Fresh)|ppa:libreoffice/ppa=libreoffice,libreoffice-l10n-pt-br,libreoffice-help-pt-br flatpak:org.libreoffice.LibreOffice apt:libreoffice,libreoffice-l10n-pt-br,libreoffice-help-pt-br
+mailspring|0|Escritório|Mailspring|Cliente de e-mail (.deb oficial)|deb:mailspring=https://updates.getmailspring.com/download?platform=linuxDeb flatpak:com.getmailspring.Mailspring snap:mailspring
+slack|0|Comunicação|Slack|Chat de equipes (.deb oficial do site do Slack)|fn:slack snap:slack flatpak:com.slack.Slack
+discord|0|Comunicação|Discord|Chat de voz e texto (.deb oficial do site do Discord)|deb:discord=https://discord.com/api/download?platform=linux&format=deb flatpak:com.discordapp.Discord snap:discord
+telegram|0|Comunicação|Telegram|Mensageiro|flatpak:org.telegram.desktop snap:telegram-desktop apt:telegram-desktop
 zen|0|Internet|Zen Browser|Navegador minimalista (motor do Firefox) com o design ViskooOS: cinza chumbo e barra de endereços no topo|flatpak:app.zen_browser.zen
-chrome|0|Internet|Google Chrome|Navegador do Google|deb:google-chrome-stable=https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb flatpak:com.google.Chrome
+chrome|0|Internet|Google Chrome|Navegador do Google (.deb oficial)|deb:google-chrome-stable=https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb flatpak:com.google.Chrome
 filezilla|0|Internet|FileZilla|Cliente FTP/SFTP|flatpak:org.filezillaproject.Filezilla apt:filezilla
 vscode|0|Desenvolvimento|VS Code|Editor de código (.deb oficial da Microsoft; Flatpak como reserva)|deb:code=https://update.code.visualstudio.com/latest/linux-deb-x64/stable snap:code flatpak:com.visualstudio.code
-postman|0|Desenvolvimento|Postman|Testes de API|flatpak:com.getpostman.Postman snap:postman
-dbeaver|0|Desenvolvimento|DBeaver|Cliente de banco de dados|flatpak:io.dbeaver.DBeaverCommunity snap:dbeaver-ce
+postman|0|Desenvolvimento|Postman|Testes de API (Snap oficial da Postman)|snap:postman flatpak:com.getpostman.Postman
+dbeaver|0|Desenvolvimento|DBeaver|Cliente de banco de dados (.deb oficial)|deb:dbeaver-ce=https://dbeaver.io/files/dbeaver-ce_latest_amd64.deb flatpak:io.dbeaver.DBeaverCommunity snap:dbeaver-ce
 anydesk|0|Acesso remoto|AnyDesk|Acesso remoto (repositório oficial AnyDesk; Flatpak como reserva)|fn:anydesk flatpak:com.anydesk.Anydesk
-teamviewer|0|Acesso remoto|TeamViewer|Acesso remoto|deb:teamviewer=https://download.teamviewer.com/download/linux/teamviewer_amd64.deb
-virtualbox|0|Utilitários|VirtualBox|Máquinas virtuais|apt:virtualbox
+teamviewer|0|Acesso remoto|TeamViewer|Acesso remoto (.deb oficial)|deb:teamviewer=https://download.teamviewer.com/download/linux/teamviewer_amd64.deb
+virtualbox|0|Utilitários|VirtualBox|Máquinas virtuais (repositório oficial da Oracle)|fn:virtualbox apt:virtualbox
 bottles|0|Utilitários|Bottles|Apps Windows via Wine (substitui o PlayOnLinux)|flatpak:com.usebottles.bottles
 claude-desktop|0|IA|Claude|App do Claude para desktop (repositório oficial da Anthropic)|fn:claude-desktop
 claude-code|0|IA|Claude Code|Claude no terminal: agente de programação (instalador oficial, na sua pasta pessoal)|user:claude
@@ -222,7 +227,8 @@ src_installed() {
   case "$m" in
     apt)    pkg_ok "${t%%,*}" ;;
     acapt)  pkg_ok "$t" ;;
-    deb)    pkg_ok "${t%%=*}" ;;
+    deb|gh) pkg_ok "${t%%=*}" ;;
+    ppa)    pkg_ok "$(ppa_pkgs "$t" | cut -d' ' -f1)" ;;
     snap)   snap list "$t" > /dev/null 2>&1 ;;
     flatpak|acflat) flat_ok "$t" ;;
     ext)    ext_dir "$t" > /dev/null ;;
@@ -230,7 +236,9 @@ src_installed() {
     fn)     case "$t" in
               flatpak) command -v flatpak > /dev/null && flatpak remotes --system 2> /dev/null | grep -q '^flathub' ;;
               anydesk) pkg_ok anydesk ;;
-              openscreen) pkg_ok openscreen ;;
+              spotify) pkg_ok spotify-client ;;
+              slack) pkg_ok slack-desktop ;;
+              virtualbox) vbox_pkg > /dev/null ;;
               claude-desktop) pkg_ok claude-desktop ;;
               *) return 1 ;;
             esac ;;
@@ -287,7 +295,16 @@ do_update() {
     PLO=60 PHI=62 runt 120 snap wait system seed.loaded
     PLO=62 PHI=80 runp 900 snap refresh || echo "⚠ snap refresh não terminou; seguindo"
   fi
-  if command -v flatpak > /dev/null; then PLO=80 PHI=100 runp $T_FLAT flatpak update -y --system || true; fi
+  if command -v flatpak > /dev/null; then PLO=80 PHI=90 runp $T_FLAT flatpak update -y --system || true; fi
+  # .deb das GitHub Releases não têm repositório APT: confere se saiu versão nova e atualiza
+  local id s
+  for id in "${IDS[@]}"; do
+    for s in ${SRCS[$id]}; do
+      [ "${s%%:*}" = gh ] && src_installed "$s" || continue
+      echo "→ conferindo a última versão de ${NAME[$id]}"
+      PLO=90 PHI=100 install_src "$s" || echo "⚠ não consegui atualizar ${NAME[$id]}"
+    done
+  done
   return 0
 }
 do_repair() {
@@ -310,19 +327,97 @@ do_anydesk() {
     > /etc/apt/sources.list.d/anydesk-stable.list
   APT_FRESH=0; PLO=5 PHI=20 apt_update && PLO=20 PHI=100 apt_do install anydesk
 }
-do_openscreen() {   # OpenScreen: .deb oficial da última versão no GitHub (só existe para amd64)
-  local arch url
-  arch="$(dpkg --print-architecture 2> /dev/null || echo amd64)"
-  [ "$arch" = amd64 ] || { echo "✘ o OpenScreen só publica .deb para amd64 (esta máquina: $arch)"; return 1; }
-  echo "→ procurando a última versão em github.com/siddharthvaddem/openscreen"
-  if [ "$DRY" = 1 ]; then
-    url="https://github.com/siddharthvaddem/openscreen/releases/latest/download/Openscreen-Linux.deb"
+# Repositório APT oficial do Spotify (a chave muda de tempos em tempos: veja spotify.com/download/linux)
+SPOTIFY_KEY=https://download.spotify.com/debian/pubkey_5384CE82BA52C83A.asc
+do_spotify() {
+  local key=/etc/apt/keyrings/spotify.asc
+  run install -d -m 755 /etc/apt/keyrings
+  PLO=0 PHI=5 runt $T_NET curl -fsSL --retry 3 -o "$key" "$SPOTIFY_KEY" || return 1
+  [ "$DRY" = 1 ] || chmod 644 "$key"
+  echo "\$ echo 'deb [signed-by=...] https://repository.spotify.com stable non-free' > /etc/apt/sources.list.d/spotify.list"
+  [ "$DRY" = 1 ] || echo "deb [arch=amd64 signed-by=$key] https://repository.spotify.com stable non-free" \
+    > /etc/apt/sources.list.d/spotify.list
+  APT_FRESH=0; PLO=5 PHI=20 apt_update && PLO=20 PHI=100 apt_do install spotify-client
+}
+# Slack: o site oficial publica o link do .deb mais recente na página de download para Linux
+do_slack() {
+  local url
+  [ "$(dpkg --print-architecture 2> /dev/null || echo amd64)" = amd64 ] || { echo "✘ o Slack só publica .deb para amd64"; return 1; }
+  echo "→ procurando a última versão em slack.com"
+  if [ "$DRY" = 1 ]; then url="https://downloads.slack-edge.com/desktop-releases/linux/x64/ULTIMA/slack-desktop-ULTIMA-amd64.deb"
   else
-    url="$(curl -fsSL --retry 3 --connect-timeout 30 https://api.github.com/repos/siddharthvaddem/openscreen/releases/latest |
-      grep -oE '"browser_download_url": *"[^"]+\.deb"' | grep -oE 'https://[^"]+' | head -1)"
+    url="$(curl -fsSL --retry 3 --connect-timeout 30 'https://slack.com/downloads/instructions/linux?ddl=1&build=deb' |
+      grep -oE 'https://downloads\.slack-edge\.com/[^"]+-amd64\.deb' | head -1)"
   fi
-  [ -n "$url" ] || { echo "✘ não achei o .deb na última versão do OpenScreen"; return 1; }
-  install_src "deb:openscreen=$url"
+  [ -n "$url" ] || { echo "✘ não achei o .deb no site do Slack"; return 1; }
+  install_src "deb:slack-desktop=$url"
+}
+# VirtualBox: repositório oficial da Oracle (versão 7.x mais nova que existir para este Ubuntu)
+vbox_pkg() { dpkg-query -W -f='${Package} ${Status}\n' 'virtualbox-[0-9]*' 2> /dev/null | awk '/ok installed/{print $1; f=1} END{exit !f}'; }
+do_virtualbox() {
+  local key=/usr/share/keyrings/oracle-virtualbox-2016.asc code pkg
+  code="$(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")"
+  if [ "$DRY" = 0 ] && ! curl -fsI --connect-timeout 20 "https://download.virtualbox.org/virtualbox/debian/dists/$code/Release" > /dev/null; then
+    echo "✘ a Oracle ainda não publicou o VirtualBox para este Ubuntu ($code)"; return 1
+  fi
+  PLO=0 PHI=5 runt $T_NET curl -fsSL --retry 3 -o "$key" https://www.virtualbox.org/download/oracle_vbox_2016.asc || return 1
+  [ "$DRY" = 1 ] || chmod 644 "$key"
+  echo "\$ echo 'deb [signed-by=...] https://download.virtualbox.org/virtualbox/debian $code contrib' > /etc/apt/sources.list.d/virtualbox.list"
+  [ "$DRY" = 1 ] || echo "deb [arch=amd64 signed-by=$key] https://download.virtualbox.org/virtualbox/debian $code contrib" \
+    > /etc/apt/sources.list.d/virtualbox.list
+  APT_FRESH=0; PLO=5 PHI=20 apt_update || return 1
+  pkg="$(apt-cache pkgnames virtualbox- 2> /dev/null | grep -E '^virtualbox-[0-9]+\.[0-9]+$' | sort -V | tail -1)"
+  [ "$DRY" = 1 ] && pkg=${pkg:-virtualbox-7.2}
+  [ -n "$pkg" ] || { echo "✘ nenhum pacote virtualbox-7.x no repositório da Oracle"; return 1; }
+  PLO=20 PHI=100 apt_do install "$pkg"
+}
+# gh:<pacote>=<dono/repo> — .deb da última versão ESTÁVEL nas GitHub Releases (não instala de novo a mesma versão)
+gh_deb_url() {   # $1 = dono/repo; imprime "versão url"
+  python3 -I - "$1" "$(dpkg --print-architecture 2> /dev/null || echo amd64)" <<'EOF'
+import json, re, sys, urllib.request
+repo, arch = sys.argv[1], sys.argv[2]
+req = urllib.request.Request(f"https://api.github.com/repos/{repo}/releases/latest",
+                             headers={"User-Agent": "ViskooOS-Apps", "Accept": "application/vnd.github+json"})
+rel = json.load(urllib.request.urlopen(req, timeout=60))
+ok = {"amd64": r"amd64|x86_64|x64", "arm64": r"arm64|aarch64"}.get(arch, arch)
+bad = r"arm64|aarch64|armhf|armv7" if arch == "amd64" else r"amd64|x86_64|x64"
+debs = [a["browser_download_url"] for a in rel.get("assets", []) if a["name"].endswith(".deb")]
+pick = [u for u in debs if re.search(ok, u.rsplit("/", 1)[-1])] or \
+       [u for u in debs if not re.search(bad, u.rsplit("/", 1)[-1])]
+if not pick:
+    sys.exit(f"a versão {rel.get('tag_name')} não tem .deb para {arch}")
+print(rel["tag_name"].lstrip("vV"), pick[0])
+EOF
+}
+install_gh() {
+  local pkg=${1%%=*} repo=${1#*=} info ver url cur
+  echo "→ procurando a última versão em github.com/$repo"
+  if [ "$DRY" = 1 ]; then info="ULTIMA https://github.com/$repo/releases/latest/download/$pkg.deb"
+  else info="$(gh_deb_url "$repo" 2>&1)" || { echo "✘ ${info##*$'\n'}"; return 1; }
+  fi
+  ver=${info%% *} url=${info#* }
+  cur="$(dpkg-query -W -f='${Version}' "$pkg" 2> /dev/null)"
+  if [ "$DRY" = 0 ] && [ -n "$cur" ] && pkg_ok "$pkg" && dpkg --compare-versions "$cur" ge "$ver"; then
+    echo "✔ $pkg $cur já é a versão mais recente"; return 0
+  fi
+  echo "→ versão oficial mais recente: $ver${cur:+ (instalada: $cur)}"
+  install_src "deb:$pkg=$url"
+}
+# ppa:<dono/ppa>=<pacotes> — PPA oficial do projeto, só se já existir para a versão deste Ubuntu
+ppa_pkgs() { local p=${1#*=}; echo "${p//,/ }"; }
+install_ppa() {
+  local ppa=${1%%=*} code
+  code="$(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")"
+  if [ "$DRY" = 0 ] && ! curl -fsI --connect-timeout 20 "https://ppa.launchpadcontent.net/$ppa/ubuntu/dists/$code/Release" > /dev/null; then
+    echo "✘ o PPA $ppa ainda não tem versão para este Ubuntu ($code)"; return 1
+  fi
+  if ! command -v add-apt-repository > /dev/null; then
+    PLO=0 PHI=5 apt_do install software-properties-common || return 1
+  fi
+  wait_apt || return 1
+  PLO=5 PHI=20 runt $T_NET add-apt-repository -y -n "ppa:$ppa" || return 1
+  APT_FRESH=0; PLO=20 PHI=35 apt_update || return 1
+  PLO=35 PHI=100 apt_do install $(ppa_pkgs "$1")
 }
 do_claude_desktop() {   # repositório APT oficial da Anthropic (amd64 e arm64)
   local key=/usr/share/keyrings/claude-desktop-archive-keyring.asc
@@ -370,6 +465,8 @@ install_src() {
     fn)      "do_${t//-/_}" ;;
     apt)     apt_do install ${t//,/ } ;;
     acapt)   ensure_artcraft_apt && PLO=15 PHI=100 apt_do install "$t" ;;
+    gh)      install_gh "$t" ;;
+    ppa)     install_ppa "$t" ;;
     snap)    runp $T_SNAP snap install "$t" || { echo "→ tentando de novo com --classic"; runp $T_SNAP snap install "$t" --classic; } ;;
     flatpak) ensure_flathub && runp $T_FLAT flatpak install -y --system flathub "$t" ;;
     acflat)  ensure_artcraft_flat && runp $T_FLAT flatpak install -y --system artcraft-oci "$t" ;;
@@ -396,7 +493,17 @@ install_src() {
 install_item() {
   local id=$1 s via rc
   if ! is_sys "$id" && via="$(installed_via "$id")"; then
-    echo "✔ já instalado (${via%%:*})"; echo "@@VIA $id ${via%%:*}"; return 0
+    case "${via%%:*}" in
+      flatpak|acflat|snap|ext|user)   # atualizam sozinhos (flatpak update / snap refresh / instalador próprio)
+        echo "✔ já instalado (${via%%:*})"; echo "@@VIA $id ${via%%:*}"; return 0 ;;
+    esac
+    # .deb / APT / PPA / repositório oficial: roda a fonte de novo para trazer a versão mais recente
+    echo "↻ já instalado (${via%%:*}); atualizando para a versão mais recente da fonte oficial"
+    prog 0 "Atualizando via ${via%%:*}"
+    install_src "$via"; rc=$?
+    [ "$DRY" = 1 ] && { echo "@@VIA $id ${via%%:*}"; return $rc; }
+    src_installed "$via" && { echo "✔ atualizado e verificado via ${via%%:*}"; echo "@@VIA $id ${via%%:*}"; return 0; }
+    echo "✘ a atualização via ${via%%:*} falhou (código $rc)"; recover_dpkg; return 1
   fi
   for s in ${SRCS[$id]}; do
     echo "→ tentando ${s%%:*}: ${s#*:}"

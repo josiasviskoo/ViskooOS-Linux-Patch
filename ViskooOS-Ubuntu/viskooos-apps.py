@@ -64,7 +64,7 @@ ICON_HINTS = {
 }
 METHOD_LABEL = {
     "snap": "Snap", "flatpak": "Flatpak", "acflat": "Flatpak · ArtCraft", "acapt": "APT · ArtCraft",
-    "apt": "APT", "deb": ".deb oficial", "ext": "Extensão GNOME", "fn": "Sistema", "user": "Instalador oficial",
+    "apt": "APT", "deb": ".deb oficial", "gh": ".deb oficial", "ppa": "PPA oficial", "ext": "Extensão GNOME", "fn": "Sistema", "user": "Instalador oficial",
 }
 CAT_NOTES = {
     "ArtCraft": "Apps de código aberto da ArtCraft (getartcraft.com/apps), via repositório APT oficial "
@@ -168,8 +168,10 @@ class Item:
                 names.append(t.split(",")[0])
             elif m == "snap":
                 names.append(t)
-            elif m == "deb":
+            elif m in ("deb", "gh"):
                 names.append(t.split("=")[0])
+            elif m == "ppa":
+                names.append(t.split("=", 1)[-1].split(",")[0])
         names.append(self.id)
         return names
 
@@ -383,7 +385,8 @@ class Win(Adw.ApplicationWindow):
         row.set_activatable_widget(chk)
         if it.installed and it.cat != "Sistema":
             row.add_suffix(Gtk.Label(label="Instalado", valign=Gtk.Align.CENTER, css_classes=["viskoo-badge"]))
-        row.add_suffix(Gtk.Label(label=METHOD_LABEL.get(it.meth, it.meth), valign=Gtk.Align.CENTER,
+        meth = "Repositório oficial" if it.meth == "fn" and it.cat != SYSTEM_CAT else METHOD_LABEL.get(it.meth, it.meth)
+        row.add_suffix(Gtk.Label(label=meth, valign=Gtk.Align.CENTER,
                                  css_classes=["viskoo-method"]))
         it.check, it.row = chk, row
         return row

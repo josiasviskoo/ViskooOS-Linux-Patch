@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ViskooOS</title>
-<meta name="claude:search" content="Landing page do ViskooOS, um kit que deixa o Ubuntu GNOME e o Cutefish com visual escuro e laranja inspirado no macOS. Mostra uma área de trabalho de exemplo com dock flutuante, janelas com botões coloridos, tela de boot animada, galeria de papéis de parede, comparação das versões, catálogo de aplicativos e comandos de instalação. Lembra os sites do elementary OS e do macOS.">
+<meta name="claude:search" content="Landing page do ViskooOS, um kit que deixa o Ubuntu GNOME (LTS) com visual escuro e laranja inspirado no macOS. Mostra uma área de trabalho de exemplo com dock flutuante, janelas com botões coloridos, tela de boot animada, galeria de papéis de parede, comparação das versões, catálogo de aplicativos e comandos de instalação. Lembra os sites do elementary OS e do macOS.">
 <link rel="icon" href="assets/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -201,7 +201,7 @@ footer .legal{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);
   <div class="wrap">
     <img class="logo" src="assets/logo.png" alt="Logo ViskooOS">
     <h1>ViskooOS</h1>
-    <p class="lead">O seu Linux com o visual ViskooOS: modo escuro com laranja, janelas no estilo do Mac, dock flutuante e uma tela de boot só sua. Funciona no Ubuntu GNOME e no Cutefish.</p>
+    <p class="lead">O seu Linux com o visual ViskooOS: modo escuro com laranja, janelas no estilo do Mac, dock flutuante e uma tela de boot só sua. Feito para o Ubuntu GNOME, com o Ubuntu LTS como padrão.</p>
     <div class="cta">
       <a class="btn pri" href="#instalar">Instalar agora</a>
       <a class="btn sec" href="https://github.com/josiasviskoo/ViskooOS-Linux-Patch">Ver no GitHub</a>
@@ -285,26 +285,26 @@ footer .legal{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);
 
 <section class="band" id="versoes" style="background:var(--bg2)">
   <div class="wrap">
-    <div class="center"><h2>Escolha a sua base</h2>
-      <p class="lead" style="margin-top:14px">O mesmo visual, ajustado para o jeito de cada desktop.</p></div>
+    <div class="center"><h2>Feito para o Ubuntu</h2>
+      <p class="lead" style="margin-top:14px">Uma base só, bem cuidada: o Ubuntu com GNOME. A versão LTS é o padrão recomendado.</p></div>
     <div class="vers">
       <article class="ver">
-        <span class="tag">GNOME</span>
+        <span class="tag">Ubuntu LTS</span>
         <h3>ViskooOS para Ubuntu</h3>
-        <dl><dt>Testado em</dt><dd>Ubuntu 26.10, GNOME Shell 51, Wayland</dd>
+        <dl><dt>Padrão</dt><dd>Ubuntu 26.04 LTS, GNOME Shell 50, Wayland</dd>
+          <dt>Também roda</dt><dd>Nas versões intermediárias (testado no Ubuntu 26.10, GNOME 51)</dd>
           <dt>Tema</dt><dd>GTK 3/4 e GNOME Shell (painel, menus, dock e login)</dd>
-          <dt>Extras</dt><dd>Kvantum para apps Qt, dock Plank, efeitos Compiz</dd>
-          <dt>Aplica</dt><dd>gsettings e a extensão User Themes</dd></dl>
-        <a class="btn sec" href="https://github.com/josiasviskoo/ViskooOS-Linux-Patch/blob/main/ViskooOS-Ubuntu/INSTALACAO.md">Guia do Ubuntu</a>
+          <dt>Extras</dt><dd>Kvantum para apps Qt, efeitos Compiz, tela de boot</dd></dl>
+        <a class="btn sec" href="https://github.com/josiasviskoo/ViskooOS-Linux-Patch/blob/main/ViskooOS-Ubuntu/INSTALACAO.md">Guia de instalação</a>
       </article>
       <article class="ver">
-        <span class="tag">Cutefish</span>
-        <h3>ViskooOS para Cutefish</h3>
-        <dl><dt>Feito para</dt><dd>Cutefish atual: Debian 13 "trixie", Wayland, amd64 e arm64</dd>
-          <dt>Tema</dt><dd>Modo escuro, destaque laranja e botões coloridos do próprio Cutefish</dd>
-          <dt>Dock</dt><dd>Flutuante, 56 px, ocultar inteligente</dd>
-          <dt>Aplica</dt><dd>Na hora, pelo serviço da sessão, sem sair</dd></dl>
-        <a class="btn sec" href="https://github.com/josiasviskoo/ViskooOS-Linux-Patch/blob/main/ViskooOS-Cutefish/INSTALACAO.md">Guia do Cutefish</a>
+        <span class="tag">Apps</span>
+        <h3>Sempre a versão mais nova</h3>
+        <dl><dt>Fonte</dt><dd>O pacote oficial de quem faz o app: o .deb do site, o repositório APT ou o PPA do projeto</dd>
+          <dt>Reserva</dt><dd>Flatpak ou Snap publicados pelo próprio projeto, se a fonte oficial falhar</dd>
+          <dt>Atualiza</dt><dd>Marque um app já instalado e ele vai para a última versão do site oficial</dd>
+          <dt>Exemplo</dt><dd>OpenScreen 2.x direto de getopenscreen.com, não a versão antiga</dd></dl>
+        <a class="btn sec" href="https://github.com/josiasviskoo/ViskooOS-Linux-Patch/blob/main/ViskooOS-Ubuntu/INSTALACAO.md#instalador-de-aplicativos-viskooos-apps">Como os apps são instalados</a>
       </article>
     </div>
   </div>
@@ -314,8 +314,7 @@ footer .legal{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);
   <div class="wrap center">
     <h2>ViskooOS Apps</h2>
     <p class="lead" style="margin-top:14px">Marque o que quer e instale tudo de uma vez, com barra de progresso real. Se um app falhar, só ele para e a fila continua.</p>
-    <div class="tabs" role="tablist" aria-label="Sistema" style="margin-top:28px"><button type="button" role="tab" aria-selected="true" data-os="Ubuntu">Ubuntu</button><button type="button" role="tab" aria-selected="false" data-os="Cutefish">Cutefish</button></div>
-    <p class="osnote" id="osNote"></p>
+    <p class="osnote" id="osNote" style="margin-top:28px">Cada app vem da fonte oficial de quem o faz, na versão mais recente. Embaixo do nome aparece de onde ele é instalado.</p>
     <div class="cats" id="cats" role="group" aria-label="Filtrar por categoria"></div>
     <div class="grid" id="grid"></div>
   </div>
@@ -325,13 +324,12 @@ footer .legal{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);
   <div class="wrap center">
     <h2>Instale em um minuto</h2>
     <p class="lead" style="margin-top:14px">Abra o terminal dentro da sessão gráfica, como usuário comum. O script pede a senha quando precisa.</p>
-    <p class="note">Ainda não tem o Ubuntu ou o Cutefish instalado? <a href="pendrive.html">Veja como criar o pendrive de instalação</a>.</p>
+    <p class="note">Ainda não tem o Ubuntu instalado? <a href="pendrive.html">Veja como criar o pendrive de instalação</a>.</p>
     <div class="inst">
-      <div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-os="Ubuntu">Ubuntu</button><button type="button" role="tab" aria-selected="false" data-os="Cutefish">Cutefish</button></div>
       <div class="code"><div class="tb"><i></i><i></i><i></i><button type="button" id="copy">Copiar</button></div><pre id="cmd"></pre></div>
       <div class="cmds">
         <h3>Instalar os apps pelo terminal</h3>
-        <p>O ViskooOS Apps também roda direto pelo comando, dentro da pasta da sua versão. Pede a senha uma vez e guarda o log em <code>~/.local/share/viskooos/install-apps.log</code>.</p>
+        <p>O ViskooOS Apps também roda direto pelo comando, dentro da pasta <code>ViskooOS-Ubuntu</code>. Pede a senha uma vez e guarda o log em <code>~/.local/share/viskooos/install-apps.log</code>.</p>
         <div id="appCmds"></div>
       </div>
       <div class="steps">
@@ -348,10 +346,9 @@ footer .legal{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);
   <div class="wrap">
     <div class="cols">
       <div><span class="brand"><img src="assets/logo.png" alt="">ViskooOS</span>
-        O visual ViskooOS para o Ubuntu GNOME e o Cutefish. Gratuito e de código aberto.</div>
+        O visual ViskooOS para o Ubuntu GNOME. Gratuito e de código aberto.</div>
       <div><h4>Baixe o sistema</h4><ul>
-        <li><a href="https://ubuntu.com/download/desktop">Ubuntu Desktop<small>ubuntu.com</small></a></li>
-        <li><a href="https://cutefish.org">Cutefish<small>cutefish.org</small></a></li></ul></div>
+        <li><a href="https://ubuntu.com/download/desktop">Ubuntu Desktop LTS<small>ubuntu.com</small></a></li></ul></div>
       <div><h4>Crie o pendrive</h4><ul>
         <li><a href="https://etcher.balena.io">balenaEtcher<small>etcher.balena.io</small></a></li>
         <li><a href="pendrive.html">Passo a passo do pendrive</a></li></ul></div>
@@ -391,49 +388,42 @@ const step=d=>{const w=gal.querySelector('figure').offsetWidth+18;gal.scrollBy({
 $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
 gal.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}if(e.key==='ArrowRight'){e.preventDefault();step(1)}});
 
-// catálogo do ViskooOS Apps (o mesmo do install-apps.sh)
-// u = só no Ubuntu, c = só no Cutefish
-const A=(n,f,only="")=>[n,f,only];
-const cat={"Sistema":[A("Atualizar o sistema","update.svg"),A("Flatpak + Flathub","flatpak.svg"),A("Reparar pacotes","repair.svg"),A("App Center","snap-store.svg","u")],
- "Efeitos":[A("Compiz Magic Lamp","compiz.png","u"),A("Compiz Liquid","compiz.png","u"),A("Gerenciador de Extensões","ext-manager.png","u"),A("Ajustes do GNOME","tweaks.svg","u")],
- "Internet":[A("Google Chrome","chrome.png"),A("Zen Browser","zen.png"),A("FileZilla","filezilla.png")],
- "Comunicação":[A("Discord","discord.png"),A("Slack","slack.png"),A("Telegram","telegram.png")],
- "Multimídia":[A("OBS Studio","obs.png"),A("OpenScreen","openscreen.png"),A("Kdenlive","kdenlive.png"),A("Pitivi","pitivi.png"),A("VLC","vlc.png"),A("Spotify","spotify.png")],
- "Design":[A("Blender","blender.png"),A("GIMP","gimp.png"),A("Inkscape","inkscape.png"),A("Krita","krita.png"),A("Pinta","pinta.png"),A("Vectr","vectr.svg","u")],
- "Desenvolvimento":[A("VS Code","vscode.png"),A("DBeaver","dbeaver.png"),A("Postman","postman.png")],
- "Escritório":[A("LibreOffice","libreoffice.png"),A("Mailspring","mailspring.png")],
- "Acesso remoto":[A("AnyDesk","anydesk.png"),A("TeamViewer","teamviewer.svg")],
- "Utilitários":[A("Bottles","bottles.png"),A("VirtualBox","virtualbox.svg","u"),A("GNOME Boxes","boxes.png","c")],
- "IA":[A("Claude","claude.svg"),A("Claude Code","claude-code.svg"),A("ChatGPT","chatgpt.svg"),A("Codex CLI","codex.svg")],
- "ArtCraft":[A("ArtCraft Launcher","ac-launcher.svg"),...["PhotoCraft","VectorCraft","FilmCraft","LightCraft","SoundCraft","WordCraft","PdfCraft","DeckCraft","DesignCraft","EffectCraft","FigCraft","GridCraft","CADCraft"].map(n=>A(n,`ac-${n.toLowerCase()}.webp`))]};
-const notes={Ubuntu:"Catálogo do Ubuntu: inclui o App Center (Snap) e os efeitos Compiz, que são extensões do GNOME.",
- Cutefish:"Catálogo do Cutefish: sem Snap (só se você instalar o snapd), sem efeitos do GNOME. Em computadores arm64, Spotify, Discord, Slack, Bottles e Chrome são pulados."};
-let sel="Todos",os="Ubuntu";
-const forOS=a=>a.filter(([,,o])=>!o||o===(os==="Ubuntu"?"u":"c"));
+// catálogo do ViskooOS Apps (o mesmo do install-apps.sh); o 3º campo é a fonte principal
+const A=(n,f,src)=>[n,f,src];
+const D=".deb oficial",R="Repositório oficial",P="PPA oficial",F="Flatpak oficial",S="Snap oficial",AC="Repositório ArtCraft";
+const cat={"Sistema":[A("Atualizar o sistema","update.svg","APT, Snap e Flatpak"),A("Flatpak + Flathub","flatpak.svg","Flathub"),A("Reparar pacotes","repair.svg","dpkg e APT"),A("App Center","snap-store.svg","Snap")],
+ "Efeitos":[A("Compiz Magic Lamp","compiz.png","Extensão GNOME"),A("Compiz Liquid","compiz.png","Extensão GNOME"),A("Gerenciador de Extensões","ext-manager.png","APT"),A("Ajustes do GNOME","tweaks.svg","APT")],
+ "Internet":[A("Google Chrome","chrome.png",D),A("Zen Browser","zen.png",F),A("FileZilla","filezilla.png","Flatpak")],
+ "Comunicação":[A("Discord","discord.png",D),A("Slack","slack.png",D),A("Telegram","telegram.png","Flatpak")],
+ "Multimídia":[A("OBS Studio","obs.png",P),A("OpenScreen","openscreen.png",D),A("Kdenlive","kdenlive.png",F),A("Pitivi","pitivi.png",F),A("VLC","vlc.png",F),A("Spotify","spotify.png",R)],
+ "Design":[A("Blender","blender.png",S),A("GIMP","gimp.png",F),A("Inkscape","inkscape.png",P),A("Krita","krita.png",F),A("Pinta","pinta.png",F),A("Vectr","vectr.svg","Snap")],
+ "Desenvolvimento":[A("VS Code","vscode.png",D),A("DBeaver","dbeaver.png",D),A("Postman","postman.png",S)],
+ "Escritório":[A("LibreOffice","libreoffice.png","PPA LibreOffice Fresh"),A("Mailspring","mailspring.png",D)],
+ "Acesso remoto":[A("AnyDesk","anydesk.png",R),A("TeamViewer","teamviewer.svg",D)],
+ "Utilitários":[A("Bottles","bottles.png",F),A("VirtualBox","virtualbox.svg",R)],
+ "IA":[A("Claude","claude.svg",R),A("Claude Code","claude-code.svg","Instalador oficial"),A("ChatGPT","chatgpt.svg",D),A("Codex CLI","codex.svg","Instalador oficial")],
+ "ArtCraft":[A("ArtCraft Launcher","ac-launcher.svg",AC),...["PhotoCraft","VectorCraft","FilmCraft","LightCraft","SoundCraft","WordCraft","PdfCraft","DeckCraft","DesignCraft","EffectCraft","FigCraft","GridCraft","CADCraft"].map(n=>A(n,`ac-${n.toLowerCase()}.webp`,AC))]};
+let sel="Todos";
 const drawApps=()=>{
- const cats=Object.entries(cat).map(([c,a])=>[c,forOS(a)]).filter(([,a])=>a.length);
- if(sel!=="Todos"&&!cats.some(([c])=>c===sel))sel="Todos";
- $('#osNote').textContent=notes[os];
+ const cats=Object.entries(cat);
  $('#cats').innerHTML=["Todos",...cats.map(([c])=>c)].map(c=>`<button type="button" aria-pressed="${c===sel}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
- const items=cats.filter(([c])=>sel==="Todos"||c===sel).flatMap(([c,a])=>a.map(([n,f])=>[n,f,c]));
- $('#grid').innerHTML=items.map(([n,f,c])=>`<div class="app"><img src="assets/apps/${f}" alt="" loading="lazy"><span>${esc(n)}<small>${esc(c)}</small></span></div>`).join('');
+ const items=cats.filter(([c])=>sel==="Todos"||c===sel).flatMap(([c,a])=>a.map(([n,f,src])=>[n,f,src]));
+ $('#grid').innerHTML=items.map(([n,f,src])=>`<div class="app"><img src="assets/apps/${f}" alt="" loading="lazy"><span>${esc(n)}<small>${esc(src)}</small></span></div>`).join('');
 };
 $('#cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.c;drawApps()});
 
 // comandos de instalação
-const cmdText=()=>`git clone https://github.com/josiasviskoo/ViskooOS-Linux-Patch.git\ncd ViskooOS-Linux-Patch/ViskooOS-${os}\nbash install.sh\nbash install-apps.sh   # opcional: ViskooOS Apps`;
+const cmdText=()=>`git clone https://github.com/josiasviskoo/ViskooOS-Linux-Patch.git\ncd ViskooOS-Linux-Patch/ViskooOS-Ubuntu\nbash install.sh\nbash install-apps.sh   # opcional: ViskooOS Apps`;
 const drawCmd=()=>{$('#cmd').innerHTML=cmdText().split('\n').map(l=>`<span class="p">$ </span>${esc(l)}`).join('\n')};
-const appCmds=[[()=>`cd ViskooOS-Linux-Patch/ViskooOS-${os}`,()=>`Entre na pasta do ${os} (o catálogo de apps é diferente em cada versão)`],
- [()=>"bash install-apps.sh",()=>"Abre a interface gráfica, com abas, busca e barra de progresso"],
- [()=>"bash install-apps.sh --zenity",()=>"Interface simples em janelas zenity"],
- [()=>"bash install-apps.sh --tui",()=>"Menu no próprio terminal (whiptail), bom para SSH ou TTY"],
- [()=>"bash install-apps.sh --list",()=>`Mostra o catálogo do ${os} e o que já está instalado`],
- [()=>"bash install-apps.sh --dry-run",()=>"Simula a instalação inteira, sem instalar nada"]];
-const drawAppCmds=()=>{$('#appCmds').innerHTML=appCmds.map(([c,d],i)=>`<div class="cmd"><code>${esc(c())}</code><span>${esc(d())}</span><button type="button" data-i="${i}">Copiar</button></div>`).join('')};
-const setOS=v=>{os=v;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.os===os));drawCmd();drawApps();drawAppCmds()};
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setOS(b.dataset.os));
-setOS("Ubuntu");
-$('#appCmds').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const t=appCmds[b.dataset.i][0]();try{await navigator.clipboard.writeText(t);b.textContent='Copiado'}catch(err){b.textContent='Selecione e copie'}setTimeout(()=>b.textContent='Copiar',1800)});
+const appCmds=[["cd ViskooOS-Linux-Patch/ViskooOS-Ubuntu","Entre na pasta do ViskooOS"],
+ ["bash install-apps.sh","Abre a interface gráfica, com abas, busca e barra de progresso"],
+ ["bash install-apps.sh --zenity","Interface simples em janelas zenity"],
+ ["bash install-apps.sh --tui","Menu no próprio terminal (whiptail), bom para SSH ou TTY"],
+ ["bash install-apps.sh --list","Mostra o catálogo e o que já está instalado"],
+ ["bash install-apps.sh --dry-run","Simula a instalação inteira, sem instalar nada"]];
+const drawAppCmds=()=>{$('#appCmds').innerHTML=appCmds.map(([c,d],i)=>`<div class="cmd"><code>${esc(c)}</code><span>${esc(d)}</span><button type="button" data-i="${i}">Copiar</button></div>`).join('')};
+drawCmd();drawApps();drawAppCmds();
+$('#appCmds').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const t=appCmds[b.dataset.i][0];try{await navigator.clipboard.writeText(t);b.textContent='Copiado'}catch(err){b.textContent='Selecione e copie'}setTimeout(()=>b.textContent='Copiar',1800)});
 $('#copy').onclick=async()=>{const b=$('#copy');try{await navigator.clipboard.writeText(cmdText());b.textContent='Copiado'}catch(e){b.textContent='Selecione e copie'}setTimeout(()=>b.textContent='Copiar',1800)};
 }
 </script>

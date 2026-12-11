@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Criar o pendrive · ViskooOS</title>
-<meta name="claude:search" content="Guia passo a passo do ViskooOS para criar um pendrive de instalação do Ubuntu ou do Cutefish com o balenaEtcher. Mostra onde baixar cada sistema, como gravar a imagem, as teclas do menu de boot por fabricante e o que fazer depois de instalar. Página escura com laranja, no estilo de um tutorial de sistema operacional.">
+<meta name="claude:search" content="Guia passo a passo do ViskooOS para criar um pendrive de instalação do Ubuntu (LTS) com o balenaEtcher. Mostra onde baixar o sistema, como gravar a imagem, as teclas do menu de boot por fabricante e o que fazer depois de instalar. Página escura com laranja, no estilo de um tutorial de sistema operacional.">
 <link rel="icon" href="assets/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -129,7 +129,7 @@ footer .legal{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);
 <section class="band hero">
   <div class="wrap">
     <h1>Crie o pendrive de instalação</h1>
-    <p class="lead">Ainda não tem o Ubuntu ou o Cutefish no computador? Em seis passos você baixa o sistema, grava no pendrive, instala e deixa tudo com o visual ViskooOS.</p>
+    <p class="lead">Ainda não tem o Ubuntu no computador? Em seis passos você baixa o sistema, grava no pendrive, instala e deixa tudo com o visual ViskooOS.</p>
     <div class="flow" aria-label="Arquivo ISO, gravado no pendrive, iniciado no computador">
       <figure>
         <svg viewBox="0 0 120 140" aria-hidden="true"><path d="M18 10h58l26 26v94a8 8 0 0 1-8 8H18a8 8 0 0 1-8-8V18a8 8 0 0 1 8-8z" fill="#2c2c2e"/><path d="M76 10v20a6 6 0 0 0 6 6h20z" fill="#48484a"/><rect x="24" y="92" width="58" height="26" rx="8" fill="#ea7320"/><text x="53" y="111" text-anchor="middle" font-family="DM Mono,monospace" font-size="16" font-weight="500" fill="#fff">.iso</text><circle cx="53" cy="60" r="18" fill="none" stroke="#a1a1a6" stroke-width="5"/><circle cx="53" cy="60" r="5" fill="#a1a1a6"/></svg>
@@ -168,10 +168,10 @@ footer .legal{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);
         <div class="num">1</div>
         <div>
           <h2>Baixe o sistema</h2>
-          <p>Escolha a base e baixe o arquivo de imagem, que termina em <code>.iso</code>. Baixe sempre do site oficial.</p>
+          <p>Baixe o Ubuntu Desktop, o arquivo de imagem que termina em <code>.iso</code>. Baixe sempre do site oficial. O padrão do ViskooOS é a versão <b>LTS</b>, com 5 anos de atualizações.</p>
           <div class="cards">
-            <div class="card"><h3>Ubuntu Desktop</h3><p>A base mais usada, com GNOME. O ViskooOS foi testado no Ubuntu 26.10.</p><a class="btn pri" href="https://ubuntu.com/download/desktop">Baixar no ubuntu.com</a></div>
-            <div class="card"><h3>Cutefish</h3><p>Desktop leve e bonito sobre o Debian 13, para computadores amd64 e arm64.</p><a class="btn pri" href="https://cutefish.org">Baixar no cutefish.org</a></div>
+            <div class="card"><h3>Ubuntu 26.04 LTS</h3><p>Recomendado. Estável, com GNOME 50 e suporte longo. É a base padrão do ViskooOS.</p><a class="btn pri" href="https://ubuntu.com/download/desktop">Baixar no ubuntu.com</a></div>
+            <div class="card"><h3>Ubuntu mais recente</h3><p>Versão intermediária, com o GNOME mais novo e 9 meses de suporte. O ViskooOS também foi testado no Ubuntu 26.10.</p><a class="btn sec" href="https://ubuntu.com/download/desktop">Ver no ubuntu.com</a></div>
           </div>
         </div>
       </article>
@@ -239,7 +239,7 @@ footer .legal{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);
           <div class="code"><div class="tb"><i></i><i></i><i></i><button type="button" id="copy">Copiar</button></div>
 <pre id="cmd">sudo apt install -y git
 git clone https://github.com/josiasviskoo/ViskooOS-Linux-Patch.git
-cd ViskooOS-Linux-Patch/ViskooOS-Ubuntu    # no Cutefish: ViskooOS-Cutefish
+cd ViskooOS-Linux-Patch/ViskooOS-Ubuntu
 bash install.sh</pre></div>
           <p>Depois, se quiser, instale os aplicativos com <code>bash install-apps.sh</code>. <a href="index.html#instalar">Ver todas as opções de instalação</a>.</p>
         </div>
@@ -251,7 +251,7 @@ bash install.sh</pre></div>
         <details><summary>O computador liga direto no Windows</summary><p>A tecla do menu de boot foi apertada tarde. Reinicie e aperte várias vezes logo no começo. No Windows 11 dá para ir por Configurações → Sistema → Recuperação → Inicialização avançada → Usar um dispositivo.</p></details>
         <details><summary>O pendrive não aparece no menu de boot</summary><p>Ligue o boot por USB na BIOS/UEFI, tente outra porta (de preferência direto no computador, sem hub) e, se precisar, desligue o Secure Boot.</p></details>
         <details><summary>Tela preta depois de escolher o pendrive</summary><p>Em algumas placas de vídeo NVIDIA, escolha a opção de vídeo seguro (safe graphics) no menu do pendrive. Depois de instalado, instale o driver da placa.</p></details>
-        <details><summary>Posso usar no Mac?</summary><p>Dá para gravar o pendrive no Mac com o Etcher. Mas os Macs com chip Apple (M1 em diante) não iniciam o Ubuntu nem o Cutefish por pendrive. Macs com Intel iniciam segurando a tecla Option ao ligar.</p></details>
+        <details><summary>Posso usar no Mac?</summary><p>Dá para gravar o pendrive no Mac com o Etcher. Mas os Macs com chip Apple (M1 em diante) não iniciam o Ubuntu por pendrive. Macs com Intel iniciam segurando a tecla Option ao ligar.</p></details>
         <details><summary>Quero meu pendrive de volta</summary><p>Depois de instalar, formate o pendrive normalmente pelo sistema (no Ubuntu, pelo app Discos) e ele volta a guardar arquivos.</p></details>
       </section>
     </div>
@@ -263,10 +263,10 @@ bash install.sh</pre></div>
   <div class="wrap">
     <div class="cols">
       <div><span class="brand"><img src="assets/logo.png" alt="">ViskooOS</span>
-        O visual ViskooOS para o Ubuntu GNOME e o Cutefish. Gratuito e de código aberto.</div>
+        O visual ViskooOS para o Ubuntu GNOME. Gratuito e de código aberto.</div>
       <div><h4>Baixe o sistema</h4><ul>
         <li><a href="https://ubuntu.com/download/desktop">Ubuntu Desktop<small>ubuntu.com</small></a></li>
-        <li><a href="https://cutefish.org">Cutefish<small>cutefish.org</small></a></li></ul></div>
+</ul></div>
       <div><h4>Crie o pendrive</h4><ul>
         <li><a href="https://etcher.balena.io">balenaEtcher<small>etcher.balena.io</small></a></li>
         <li><a href="pendrive.html">Passo a passo do pendrive</a></li></ul></div>
@@ -274,7 +274,7 @@ bash install.sh</pre></div>
         <li><a href="https://github.com/josiasviskoo/ViskooOS-Linux-Patch">GitHub</a></li>
         <li><a href="https://viskoo.com.br">viskoo.com.br</a></li></ul></div>
     </div>
-    <p class="legal">Temas, ícones e cursores de terceiros seguem as licenças dos seus autores. Fontes DM Sans e DM Mono: SIL OFL. Ubuntu, Cutefish e balenaEtcher pertencem aos seus donos.</p>
+    <p class="legal">Temas, ícones e cursores de terceiros seguem as licenças dos seus autores. Fontes DM Sans e DM Mono: SIL OFL. Ubuntu e balenaEtcher pertencem aos seus donos.</p>
   </div>
 </footer>
 
