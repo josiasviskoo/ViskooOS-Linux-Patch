@@ -1,5 +1,15 @@
 # ViskooOS — Atualizações
 
+## 2026-12-11
+
+- **Apps de IA no ViskooOS Apps** (categoria IA), como no Cutefish: Claude Desktop (`fn:claude-desktop`,
+  repositório APT oficial), ChatGPT (`.deb` oficial amd64/arm64), Claude Code e Codex CLI. Novo tipo de fonte
+  `user:<comando>`: roda como o usuário (`--worker-user`, junto com as extensões GNOME), baixa o instalador oficial
+  para um arquivo antes de executar e confere o comando no PATH, em `~/.local/bin` e no Node do nvm.
+- `.deb` de outra arquitetura não é mais baixado (o ChatGPT tem um link amd64 e outro arm64).
+- Itens `fn` fora da categoria Sistema (AnyDesk, OpenScreen, Claude) agora mostram "Instalado" e não são
+  reinstalados à toa.
+
 ## 2026-12-09
 
 - **OpenScreen no ViskooOS Apps** (Multimídia): gravador de tela de código aberto (MIT) para demos, com zoom

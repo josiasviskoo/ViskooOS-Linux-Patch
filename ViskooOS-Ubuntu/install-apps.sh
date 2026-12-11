@@ -31,7 +31,8 @@ TITLE="ViskooOS Apps"
 # "fontes" = lista separada por espaço, tentada EM ORDEM até uma funcionar e o app aparecer instalado:
 #   flatpak:<id Flathub>      apt:<pacote>[,<pacote>...]   snap:<nome> (tenta normal e --classic)
 #   deb:<pacote>=<URL .deb>   acapt:<pacote> (repositório APT da ArtCraft, getartcraft.com/apt)
-#   acflat:<id> (Flatpak OCI da ArtCraft)   ext:<UUID extensions.gnome.org>   fn:<função do_*>
+#   acflat:<id> (Flatpak OCI da ArtCraft)   ext:<UUID extensions.gnome.org>   fn:<função do_*> (como root)
+#   user:<comando> (função user_install_<comando>, roda como o USUÁRIO e instala em ~/.local/bin)
 # Categoria "Sistema" vai para a aba Sistema da interface; as demais, para a aba Apps.
 CATALOG='
 update|1|Sistema|Atualizar o sistema|apt upgrade, snap refresh e flatpak update antes de instalar|fn:update
@@ -83,6 +84,10 @@ anydesk|0|Acesso remoto|AnyDesk|Acesso remoto (repositório oficial AnyDesk; Fla
 teamviewer|0|Acesso remoto|TeamViewer|Acesso remoto|deb:teamviewer=https://download.teamviewer.com/download/linux/teamviewer_amd64.deb
 virtualbox|0|Utilitários|VirtualBox|Máquinas virtuais|apt:virtualbox
 bottles|0|Utilitários|Bottles|Apps Windows via Wine (substitui o PlayOnLinux)|flatpak:com.usebottles.bottles
+claude-desktop|0|IA|Claude|App do Claude para desktop (repositório oficial da Anthropic)|fn:claude-desktop
+claude-code|0|IA|Claude Code|Claude no terminal: agente de programação (instalador oficial, na sua pasta pessoal)|user:claude
+chatgpt|0|IA|ChatGPT|App do ChatGPT para desktop, com o Codex (.deb oficial da OpenAI, em prévia)|deb:chatgpt=https://persistent.oaistatic.com/codex-app-prod/linux/deb/latest/chatgpt_amd64.deb deb:chatgpt=https://persistent.oaistatic.com/codex-app-prod/linux/deb/latest/chatgpt_arm64.deb
+codex|0|IA|Codex CLI|Agente de programação da OpenAI no terminal (instalador oficial, na sua pasta pessoal)|user:codex
 '
 # ──────────────────────────────────────────────────────────────────────────
 
@@ -221,16 +226,28 @@ src_installed() {
     snap)   snap list "$t" > /dev/null 2>&1 ;;
     flatpak|acflat) flat_ok "$t" ;;
     ext)    ext_dir "$t" > /dev/null ;;
+    user)   user_cmd_ok "$t" ;;
     fn)     case "$t" in
               flatpak) command -v flatpak > /dev/null && flatpak remotes --system 2> /dev/null | grep -q '^flathub' ;;
               anydesk) pkg_ok anydesk ;;
               openscreen) pkg_ok openscreen ;;
+              claude-desktop) pkg_ok claude-desktop ;;
               *) return 1 ;;
             esac ;;
     *) return 1 ;;
   esac
 }
+# Comando do usuário instalado? (PATH, ~/.local/bin ou Node do nvm, que o menu de apps não põe no PATH)
+user_cmd_ok() {
+  local f
+  command -v "$1" > /dev/null 2>&1 && return 0
+  for f in "$HOME/.local/bin/$1" "$HOME"/.nvm/versions/node/*/bin/"$1" "$HOME"/.config/nvm/versions/node/*/bin/"$1"; do
+    [ -x "$f" ] && return 0
+  done
+  return 1
+}
 is_installed() { local s; for s in ${SRCS[$1]}; do src_installed "$s" && return 0; done; return 1; }
+is_sys() { [ "${CAT[$1]}" = Sistema ]; }   # itens de sistema: sempre podem rodar de novo
 installed_via() { local s; for s in ${SRCS[$1]}; do src_installed "$s" && { echo "$s"; return 0; }; done; return 1; }
 
 # ─────────────────────── preparação (root, uma vez) ───────────────────────
@@ -307,6 +324,26 @@ do_openscreen() {   # OpenScreen: .deb oficial da última versão no GitHub (só
   [ -n "$url" ] || { echo "✘ não achei o .deb na última versão do OpenScreen"; return 1; }
   install_src "deb:openscreen=$url"
 }
+do_claude_desktop() {   # repositório APT oficial da Anthropic (amd64 e arm64)
+  local key=/usr/share/keyrings/claude-desktop-archive-keyring.asc
+  PLO=0 PHI=5 runt $T_NET curl -fsSL --retry 3 -o "$key" https://downloads.claude.ai/claude-desktop/key.asc || return 1
+  [ "$DRY" = 1 ] || chmod 644 "$key"
+  echo "\$ echo 'deb [signed-by=...] https://downloads.claude.ai/claude-desktop/apt/stable stable main' > /etc/apt/sources.list.d/claude-desktop.list"
+  [ "$DRY" = 1 ] || echo "deb [arch=amd64,arm64 signed-by=$key] https://downloads.claude.ai/claude-desktop/apt/stable stable main" \
+    > /etc/apt/sources.list.d/claude-desktop.list
+  APT_FRESH=0; PLO=5 PHI=20 apt_update && PLO=20 PHI=100 apt_do install claude-desktop
+}
+# Instaladores oficiais dos CLIs: rodam como o usuário (não aceitam root) e põem o comando em ~/.local/bin.
+# O script é baixado para um arquivo antes de rodar (sem "curl | bash").
+run_user_script() {   # $1 = URL, $2... = interpretador e variáveis
+  local url=$1 tmp rc; shift
+  tmp="$(mktemp)"
+  PLO=0 PHI=20 runt $T_NET curl -fsSL --retry 3 -o "$tmp" "$url" || { rm -f "$tmp"; return 1; }
+  PLO=20 PHI=100 runt $T_NET env "$@" "$tmp"; rc=$?
+  rm -f "$tmp"; return $rc
+}
+user_install_claude() { run_user_script https://claude.ai/install.sh bash; }
+user_install_codex()  { run_user_script https://chatgpt.com/codex/install.sh CODEX_NON_INTERACTIVE=1 sh; }
 ensure_flathub() { src_installed fn:flatpak || [ "$DRY" = 1 ] || do_flatpak; }
 # Repositório APT da ArtCraft (pacotes vêm das GitHub Releases oficiais; o índice ainda não é assinado)
 AC_LIST=/etc/apt/sources.list.d/artcraft.list
@@ -336,8 +373,14 @@ install_src() {
     snap)    runp $T_SNAP snap install "$t" || { echo "→ tentando de novo com --classic"; runp $T_SNAP snap install "$t" --classic; } ;;
     flatpak) ensure_flathub && runp $T_FLAT flatpak install -y --system flathub "$t" ;;
     acflat)  ensure_artcraft_flat && runp $T_FLAT flatpak install -y --system artcraft-oci "$t" ;;
+    user)    [ "$(id -u)" -ne 0 ] || { echo "✘ $t se instala como usuário, não como root"; return 1; }
+             "user_install_${t//-/_}" ;;
     deb)
       local pkg=${t%%=*} url=${t#*=} tmp rc
+      # .deb de outra arquitetura: nem baixa (ex.: ChatGPT tem um link amd64 e outro arm64)
+      case "$(dpkg --print-architecture 2> /dev/null || echo amd64):$url" in
+        amd64:*arm64*|arm64:*amd64*|arm64:*x64*) echo "→ pulando: este .deb não é para esta arquitetura"; return 1 ;;
+      esac
       tmp="$(mktemp -d)"; chmod 755 "$tmp"
       PLO=0 PHI=45 runp $T_NET curl -fL -# --retry 3 --connect-timeout 30 -o "$tmp/$pkg.deb" "$url"; rc=$?
       if [ $rc -eq 0 ]; then
@@ -352,7 +395,7 @@ install_src() {
 # ── Instala um item: tenta cada fonte em ordem e CONFERE se instalou ──
 install_item() {
   local id=$1 s via rc
-  if { [ "${METH[$id]}" != fn ] || [ "${CAT[$id]}" != Sistema ]; } && via="$(installed_via "$id")"; then
+  if ! is_sys "$id" && via="$(installed_via "$id")"; then
     echo "✔ já instalado (${via%%:*})"; echo "@@VIA $id ${via%%:*}"; return 0
   fi
   for s in ${SRCS[$id]}; do
@@ -360,7 +403,7 @@ install_item() {
     prog 0 "Instalando via ${s%%:*}"
     install_src "$s"; rc=$?
     [ "$DRY" = 1 ] && { echo "@@VIA $id ${s%%:*}"; return $rc; }
-    if [ "${s%%:*}" = fn ] && [ "${s#*:}" != flatpak ] && [ "${s#*:}" != anydesk ] && [ "${s#*:}" != openscreen ]; then return $rc; fi
+    if [ "${s%%:*}" = fn ] && is_sys "$id" && [ "${s#*:}" != flatpak ]; then return $rc; fi
     if src_installed "$s"; then echo "✔ instalado e verificado via ${s%%:*}"; echo "@@VIA $id ${s%%:*}"; return 0; fi
     echo "✘ não instalou via ${s%%:*} (código $rc) — tentando a próxima fonte"
     recover_dpkg
@@ -465,7 +508,7 @@ run_items() {   # $1 = "root" ou "user"
     echo "@@STEP $id"
     echo "==> ${NAME[$id]}"
     t0=$SECONDS reason=""
-    if [ "$who" = user ]; then ( CUR=$id; install_ext "$(tgt_of "$id" ext)" ) < /dev/null 2>&1 &
+    if [ "${METH[$id]}" = ext ]; then ( CUR=$id; install_ext "$(tgt_of "$id" ext)" ) < /dev/null 2>&1 &
     else ( CUR=$id; install_item "$id" ) < /dev/null 2>&1 &
     fi
     pid=$!
@@ -527,7 +570,7 @@ case "${1:-}" in
     run_items root "${ARGS[@]}"
     restore_pk
     echo "@@DONE"; exit 0 ;;
-  --worker-user)   # extensões GNOME (como o usuário)
+  --worker-user)   # extensões GNOME e itens user: (CLIs), como o usuário
     shift; parse_internal "$@"; run_items user "${ARGS[@]}"; exit 0 ;;
   --post-user)     # ajustes pós-instalação como o usuário
     shift; parse_internal "$@"; run_post_user "${ARGS[@]}"; exit 0 ;;
@@ -604,7 +647,7 @@ if [ "$MODE" = gui ]; then
   rows=()
   for id in "${IDS[@]}"; do
     st="$(status_of "$id")"; on=FALSE
-    [ "${DEF[$id]}" = 1 ] && { [ -z "$st" ] || [ "${METH[$id]}" = fn ]; } && on=TRUE
+    [ "${DEF[$id]}" = 1 ] && { [ -z "$st" ] || is_sys "$id"; } && on=TRUE
     rows+=("$on" "$id" "${CAT[$id]}" "${NAME[$id]}" "${DESC[$id]}" "$st")
   done
   choice="$(zenity --list --checklist --title="$TITLE" \
@@ -618,7 +661,7 @@ else
   rows=()
   for id in "${IDS[@]}"; do
     st="$(status_of "$id")"; on=OFF
-    [ "${DEF[$id]}" = 1 ] && { [ -z "$st" ] || [ "${METH[$id]}" = fn ]; } && on=ON
+    [ "${DEF[$id]}" = 1 ] && { [ -z "$st" ] || is_sys "$id"; } && on=ON
     rows+=("$id" "$(printf '%-15s %-24s %s' "${CAT[$id]}" "${NAME[$id]}" "$st")" "$on")
   done
   choice="$(whiptail --title "$TITLE" --separate-output --checklist \
@@ -631,7 +674,7 @@ ROOT_IDS=(); USER_IDS=()
 for id in "${IDS[@]}"; do
   for s in "${SEL[@]}"; do
     [ "$s" = "$id" ] || continue
-    if [ "${METH[$id]}" = ext ]; then USER_IDS+=("$id"); else ROOT_IDS+=("$id"); fi
+    case "${METH[$id]}" in ext|user) USER_IDS+=("$id") ;; *) ROOT_IDS+=("$id") ;; esac
   done
 done
 TOTAL=$(( ${#ROOT_IDS[@]} + ${#USER_IDS[@]} ))
@@ -649,7 +692,11 @@ elevate() {
   else sudo bash "$SELF" --worker "${ROOT_IDS[@]}" || echo "@@AUTHFAIL $?"
   fi
 }
-everything() { elevate; bash "$SELF" --worker-user "${dryflag[@]}" "${USER_IDS[@]}"; run_post_user "${ROOT_IDS[@]}"; }
+everything() {
+  elevate
+  [ ${#USER_IDS[@]} -eq 0 ] || bash "$SELF" --worker-user "${dryflag[@]}" "${USER_IDS[@]}"
+  run_post_user "${ROOT_IDS[@]}"
+}
 
 done_n=0 cur_name="Preparando o sistema"
 bar() {   # barra de texto no terminal

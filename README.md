@@ -108,6 +108,7 @@ O catálogo:
 | Escritório | LibreOffice, Mailspring |
 | Acesso remoto | AnyDesk, TeamViewer |
 | Utilitários | Bottles, VirtualBox |
+| IA | Claude, Claude Code, ChatGPT, Codex CLI |
 | ArtCraft | ArtCraft Launcher e os apps da suíte (PhotoCraft, VectorCraft, FilmCraft, SoundCraft e outros) |
 
 Cada app tenta suas fontes em ordem (por exemplo Flatpak → APT → Snap) e confere se ficou instalado. Cada um roda isolado: se um falhar ou travar, só ele para e a fila continua. Antes de começar, o instalador pausa o PackageKit, espera o APT ficar livre e conserta instalações interrompidas (`dpkg --configure -a`).
