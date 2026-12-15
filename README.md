@@ -19,6 +19,18 @@ Tudo é instalado por script, com backup das configurações originais, e **pode
 
 > A versão Cutefish **não serve** para o CutefishOS antigo (2021–2022, Qt/QML + KWin).
 
+**Requisitos (as duas):** instalação limpa do sistema, internet, terminal aberto dentro da sessão gráfica e usuário comum (não root; o script pede `sudo`). Outras versões do Ubuntu além da 26.10 não foram verificadas.
+
+**Diferenças entre as edições:**
+
+| | Ubuntu | Cutefish |
+|---|---|---|
+| Tema | GTK 3/4 e GNOME Shell (painel, menus, dock e login) | Modo escuro e destaque laranja do próprio Cutefish; cores nos apps GTK via `gtk.css` |
+| Aplicação | `gsettings` + extensão User Themes; precisa sair e entrar na sessão | Serviços D-Bus da sessão; aplica na hora |
+| Extras | Kvantum (apps Qt); tema do Plank é copiado, mas o Ubuntu usa o próprio dock | Sem Kvantum, Plank nem tema de painel |
+| Apps | App Center (Snap), Compiz, Ajustes do GNOME, Vectr, VirtualBox | Categoria IA; GNOME Boxes no lugar do VirtualBox; sem Snap por padrão |
+| arm64 | Sem suporte declarado | Suportado (alguns apps são pulados) |
+
 ---
 
 ## Recursos
@@ -99,7 +111,7 @@ O catálogo:
 | Categoria | Aplicativos |
 |---|---|
 | Sistema | Atualizar o sistema, Flatpak + Flathub, Reparar pacotes, App Center (Snap Store) |
-| Efeitos | Compiz Magic Lamp, Compiz Liquid, Gerenciador de Extensões, Ajustes do GNOME |
+| Efeitos (só Ubuntu) | Compiz Magic Lamp, Compiz Liquid, Gerenciador de Extensões, Ajustes do GNOME |
 | Internet | Google Chrome, Zen Browser, FileZilla |
 | Comunicação | Discord, Slack, Telegram |
 | Multimídia | OBS Studio, OpenScreen, Kdenlive, Pitivi, VLC, Spotify |
@@ -107,12 +119,13 @@ O catálogo:
 | Desenvolvimento | VS Code, DBeaver, Postman |
 | Escritório | LibreOffice, Mailspring |
 | Acesso remoto | AnyDesk, TeamViewer |
-| Utilitários | Bottles, VirtualBox |
+| Utilitários | Bottles, VirtualBox (Ubuntu) ou GNOME Boxes (Cutefish) |
+| IA (só Cutefish) | Claude, Claude Code, ChatGPT, Codex CLI |
 | ArtCraft | ArtCraft Launcher e os apps da suíte (PhotoCraft, VectorCraft, FilmCraft, SoundCraft e outros) |
 
 Cada app tenta suas fontes em ordem (por exemplo Flatpak → APT → Snap) e confere se ficou instalado. Cada um roda isolado: se um falhar ou travar, só ele para e a fila continua. Antes de começar, o instalador pausa o PackageKit, espera o APT ficar livre e conserta instalações interrompidas (`dpkg --configure -a`).
 
-Para adicionar ou remover apps, edite o bloco `CATALOG` no início do `install-apps.sh`.
+O OpenScreen só tem `.deb` para amd64. Para adicionar ou remover apps, edite o bloco `CATALOG` no início do `install-apps.sh`.
 
 O log fica em `~/.local/share/viskooos/install-apps.log`.
 

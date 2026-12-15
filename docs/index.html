@@ -181,6 +181,14 @@ footer .legal{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);
   .dock>*{width:10cqw;height:10cqw;border-radius:2.6cqw}.dock{gap:2cqw;padding:2cqw;border-radius:4cqw;bottom:6cqw}
   .prog .bar{height:1.4cqw}
 }
+.faq{max-width:820px;margin:32px auto 0;text-align:left}
+.faq details{border-radius:14px;background:var(--card);box-shadow:0 0 0 1px var(--line);padding:0 18px}
+.faq details+details{margin-top:10px}
+.faq summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:500}
+.faq details p{margin:0 0 16px;color:var(--mute);font-size:15px}
+.reqs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:36px;text-align:left}
+.reqs ul{margin:12px 0 0;padding-left:20px;color:#d1d1d6;font-size:15px;display:grid;gap:6px}
+@media(max-width:860px){.reqs{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -190,7 +198,7 @@ footer .legal{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);
   <div class="wrap">
     <a class="brand" href="#topo"><img src="assets/logo.png" alt="">ViskooOS</a>
     <nav aria-label="Seções">
-      <a href="#recursos">Recursos</a><a href="#papeis">Papéis de parede</a><a href="#versoes">Versões</a><a href="#apps">Apps</a><a href="#instalar">Instalar</a><a href="pendrive.html">Pendrive</a>
+      <a href="#recursos">Recursos</a><a href="#papeis">Papéis de parede</a><a href="#versoes">Versões</a><a href="#apps">Apps</a><a href="#instalar">Instalar</a><a href="#antes">Requisitos</a><a href="pendrive.html">Pendrive</a>
     </nav>
     <a class="btn pri" href="#instalar">Instalar</a>
   </div>
@@ -206,7 +214,7 @@ footer .legal{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);
       <a class="btn pri" href="#instalar">Instalar agora</a>
       <a class="btn sec" href="https://github.com/josiasviskoo/ViskooOS-Linux-Patch">Ver no GitHub</a>
     </div>
-    <p class="note">Gratuito e de código aberto. Um script instala, outro desfaz tudo.</p>
+    <p class="note">Gratuito, com todo o código no GitHub. Um script instala, outro desfaz tudo. <a href="#antes">Requisitos e limites</a></p>
   </div>
 
   <div class="desk" role="img" aria-label="Área de trabalho do ViskooOS com o ViskooOS Apps aberto, um terminal e o dock flutuante">
@@ -263,7 +271,7 @@ footer .legal{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);
       <div>
         <h2>As fontes do viskoo.com.br</h2>
         <p class="lead">DM Sans na interface e nos documentos, DM Mono no terminal e no código, com todas as variações, do Thin ao Black.</p>
-        <ul><li>Cursor preto com contorno laranja</li><li>Ícones com pastas laranja</li><li>Dock embaixo, flutuante, com o logo ViskooOS em primeiro lugar</li></ul>
+        <ul><li>Cursor preto com contorno laranja</li><li>Ícones com pastas laranja</li><li>Dock embaixo, flutuante e com ocultar inteligente (no Ubuntu, com o logo ViskooOS em primeiro lugar)</li></ul>
       </div>
       <div class="panel type">
         <div class="big">Aa Bb Cc</div>
@@ -277,7 +285,7 @@ footer .legal{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);
 <section id="papeis" style="padding-bottom:clamp(56px,8vw,112px)">
   <div class="wrap center" style="padding:0 max(5vw,16px)">
     <h2>12 papéis de parede</h2>
-    <p class="lead" style="margin-top:14px">Estrada, garagem, chuva e fogo. Aparecem em Configurações → Aparência e também na tela de login.</p>
+    <p class="lead" style="margin-top:14px">Estrada, garagem, chuva e fogo. Aparecem em Configurações → Aparência. O padrão é a motocicleta na garagem industrial; abaixo, 5 dos 12. No Ubuntu o padrão vale também na tela de bloqueio; no Cutefish, na tela de login.</p>
   </div>
   <div class="gal" id="gal" tabindex="0" aria-label="Galeria de papéis de parede"></div>
   <div class="galnav"><button type="button" id="prev" aria-label="Anterior">‹</button><button type="button" id="next" aria-label="Próximo">›</button></div>
@@ -293,7 +301,8 @@ footer .legal{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);
         <h3>ViskooOS para Ubuntu</h3>
         <dl><dt>Testado em</dt><dd>Ubuntu 26.10, GNOME Shell 51, Wayland</dd>
           <dt>Tema</dt><dd>GTK 3/4 e GNOME Shell (painel, menus, dock e login)</dd>
-          <dt>Extras</dt><dd>Kvantum para apps Qt, dock Plank, efeitos Compiz</dd>
+          <dt>Extras</dt><dd>Kvantum para apps Qt e, pelo ViskooOS Apps, efeitos Compiz e Ajustes do GNOME</dd>
+          <dt>Limite</dt><dd>Apps modernos (libadwaita) só seguem claro/escuro; o laranja entra por um <code>gtk.css</code> do usuário</dd>
           <dt>Aplica</dt><dd>gsettings e a extensão User Themes</dd></dl>
         <a class="btn sec" href="https://github.com/josiasviskoo/ViskooOS-Linux-Patch/blob/main/ViskooOS-Ubuntu/INSTALACAO.md">Guia do Ubuntu</a>
       </article>
@@ -303,7 +312,8 @@ footer .legal{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);
         <dl><dt>Feito para</dt><dd>Cutefish atual: Debian 13 "trixie", Wayland, amd64 e arm64</dd>
           <dt>Tema</dt><dd>Modo escuro, destaque laranja e botões coloridos do próprio Cutefish</dd>
           <dt>Dock</dt><dd>Flutuante, 56 px, ocultar inteligente</dd>
-          <dt>Aplica</dt><dd>Na hora, pelo serviço da sessão, sem sair</dd></dl>
+          <dt>Aplica</dt><dd>Na hora, pelo serviço da sessão, sem sair</dd>
+          <dt>Limite</dt><dd>Sem tema de painel, Compiz, Kvantum, Plank nem Snap; não serve para o CutefishOS antigo (2021–2022)</dd></dl>
         <a class="btn sec" href="https://github.com/josiasviskoo/ViskooOS-Linux-Patch/blob/main/ViskooOS-Cutefish/INSTALACAO.md">Guia do Cutefish</a>
       </article>
     </div>
@@ -323,7 +333,7 @@ footer .legal{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);
 
 <section class="band" id="instalar" style="background:var(--bg2)">
   <div class="wrap center">
-    <h2>Instale em um minuto</h2>
+    <h2>Instale em poucos comandos</h2>
     <p class="lead" style="margin-top:14px">Abra o terminal dentro da sessão gráfica, como usuário comum. O script pede a senha quando precisa.</p>
     <p class="note">Ainda não tem o Ubuntu ou o Cutefish instalado? <a href="pendrive.html">Veja como criar o pendrive de instalação</a>.</p>
     <div class="inst">
@@ -335,10 +345,35 @@ footer .legal{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);
         <div id="appCmds"></div>
       </div>
       <div class="steps">
-        <div><b>Instale</b>Salva suas configurações e aplica o visual completo.</div>
+        <div><b>Instale</b>Salva suas configurações e aplica o visual completo. Depois, saia e entre de novo na sessão (no Ubuntu) e reinicie para ver o boot.</div>
         <div><b>Tire só a marca</b><code>DesViskar-OS.sh</code> remove o nome e o logo ViskooOS e mantém o visual.</div>
         <div><b>Desfaça tudo</b><code>uninstall.sh</code> volta o sistema como era antes.</div>
       </div>
+    </div>
+  </div>
+</section>
+<section class="band" id="antes">
+  <div class="wrap center">
+    <h2>Antes de instalar</h2>
+    <p class="lead" style="margin-top:14px">O que cada edição pede e o que ela não faz.</p>
+    <div class="reqs">
+      <article class="ver"><span class="tag">Os dois</span><h3>Requisitos</h3><ul>
+        <li>Uma instalação limpa do Ubuntu GNOME ou do Cutefish</li>
+        <li>Terminal aberto dentro da sessão gráfica, como usuário comum (o Ubuntu recusa root); o script pede <code>sudo</code> quando precisa</li>
+        <li>Internet para pacotes e apps</li>
+        <li>Suas configurações são salvas em <code>~/.local/share/viskooos/</code> na primeira execução</li></ul></article>
+      <article class="ver"><span class="tag">Limites</span><h3>O que saber</h3><ul>
+        <li>Ubuntu: testado só no 26.10 com GNOME Shell 51 e Wayland; outras versões não foram verificadas</li>
+        <li>Cutefish: feito para o atual (Debian 13, Wayland); o instalador exige um sistema com <code>dpkg</code></li>
+        <li>Há opções para pular boot, pacotes e troca de logos (<code>SKIP_BOOT</code>, <code>SKIP_APT</code>, <code>SKIP_BRANDING</code>)</li>
+        <li>O ViskooOS Apps instala apps de terceiros, com os nomes e as fontes de cada um; alguns dependem de Flatpak ou de .deb oficial</li></ul></article>
+    </div>
+    <div class="faq">
+      <details><summary>Dá para desfazer?</summary><p>Sim. <code>uninstall.sh</code> restaura as configurações salvas no backup e remove só o que o instalador criou. <code>DesViskar-OS.sh</code> tira apenas a marca (logos e nome) e mantém o visual.</p></details>
+      <details><summary>Preciso sair e entrar de novo?</summary><p>No Ubuntu, sim: faça logout e login para o tema do Shell e o cursor. No Cutefish o visual muda na hora, mas apps GTK abertos precisam ser reabertos. A tela de boot muda na próxima reinicialização.</p></details>
+      <details><summary>Posso instalar o Cutefish no lugar do Ubuntu, ou o contrário?</summary><p>Cada edição tem a sua pasta e o seu instalador. Use a que corresponde ao desktop que você tem.</p></details>
+      <details><summary>Os apps são os mesmos nas duas edições?</summary><p>Não. O Ubuntu tem App Center, efeitos Compiz, Ajustes do GNOME, Vectr e VirtualBox. O Cutefish troca o VirtualBox pelo GNOME Boxes e tem a categoria IA (Claude, Claude Code, ChatGPT, Codex CLI). Use a aba de cada sistema acima.</p></details>
+      <details><summary>Quero ver sem instalar nada.</summary><p><code>bash install-apps.sh --dry-run</code> simula a instalação dos apps e <code>--list</code> mostra o catálogo. Para o visual, leia os scripts no GitHub antes de rodar.</p></details>
     </div>
   </div>
 </section>
@@ -348,7 +383,7 @@ footer .legal{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);
   <div class="wrap">
     <div class="cols">
       <div><span class="brand"><img src="assets/logo.png" alt="">ViskooOS</span>
-        O visual ViskooOS para o Ubuntu GNOME e o Cutefish. Gratuito e de código aberto.</div>
+        O visual ViskooOS para o Ubuntu GNOME e o Cutefish. Gratuito, com todo o código no GitHub.</div>
       <div><h4>Baixe o sistema</h4><ul>
         <li><a href="https://ubuntu.com/download/desktop">Ubuntu Desktop<small>ubuntu.com</small></a></li>
         <li><a href="https://cutefish.org">Cutefish<small>cutefish.org</small></a></li></ul></div>
@@ -407,7 +442,7 @@ const cat={"Sistema":[A("Atualizar o sistema","update.svg"),A("Flatpak + Flathub
  "IA":[A("Claude","claude.svg","c"),A("Claude Code","claude-code.svg","c"),A("ChatGPT","chatgpt.svg","c"),A("Codex CLI","codex.svg","c")],
  "ArtCraft":[A("ArtCraft Launcher","ac-launcher.svg"),...["PhotoCraft","VectorCraft","FilmCraft","LightCraft","SoundCraft","WordCraft","PdfCraft","DeckCraft","DesignCraft","EffectCraft","FigCraft","GridCraft","CADCraft"].map(n=>A(n,`ac-${n.toLowerCase()}.webp`))]};
 const notes={Ubuntu:"Catálogo do Ubuntu: inclui o App Center (Snap) e os efeitos Compiz, que são extensões do GNOME.",
- Cutefish:"Catálogo do Cutefish: sem Snap (só se você instalar o snapd), sem efeitos do GNOME e com a categoria IA. Em computadores arm64, Spotify, Discord, Slack, Bottles e Chrome são pulados."};
+ Cutefish:"Catálogo do Cutefish: sem Snap (só se você instalar o snapd), sem efeitos do GNOME e com a categoria IA. Em computadores arm64, Spotify, Discord, Slack e Bottles são pulados. O OpenScreen só tem versão para amd64 nas duas bases."};
 let sel="Todos",os="Ubuntu";
 const forOS=a=>a.filter(([,,o])=>!o||o===(os==="Ubuntu"?"u":"c"));
 const drawApps=()=>{
