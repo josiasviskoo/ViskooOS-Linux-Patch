@@ -5,7 +5,7 @@ Telas:  carregando → escolha (abas Sistema / Apps, busca e filtro por categori
 O catálogo e a instalação ficam no install-apps.sh:
   --catalog                        lista os apps (TSV) com o status de instalado
   --worker  [--control f] ids      instala como root (via pkexec), cada app isolado
-  --worker-user [--control f] ids  extensões GNOME (como o usuário)
+  --worker-user [--control f] ids  extensões GNOME e CLIs de IA (como o usuário)
   --post-user ids                  ajustes de design como o usuário (ex.: tema do Zen)
 Marcadores lidos da saída:  @@PHASE @@STEP @@PROG @@VIA @@ASK @@NOTE @@OK @@FAIL @@SKIP @@BUSY @@DONE
 O arquivo de controle (linhas "skip <id>" / "cancel") permite pular um app ou cancelar o resto.
@@ -46,6 +46,7 @@ CAT_ICONS = {
     "Desenvolvimento": "utilities-terminal-symbolic",
     "Acesso remoto": "network-workgroup-symbolic",
     "Utilitários": "applications-utilities-symbolic",
+    "IA": "starred-symbolic",
 }
 # nomes de ícone conhecidos (o resto vem do id Flatpak / pacote)
 ICON_HINTS = {
@@ -58,10 +59,14 @@ ICON_HINTS = {
     "telegram": ["org.telegram.desktop", "telegram"], "anydesk": ["anydesk", "com.anydesk.Anydesk"],
     "openscreen": ["openscreen"],
     "teamviewer": ["TeamViewer", "teamviewer"], "virtualbox": ["virtualbox", "VBox"],
+    "boxes": ["org.gnome.Boxes", "gnome-boxes"],
+    "claude-desktop": ["claude-desktop", "claude"], "chatgpt": ["chatgpt"],
+    "claude-code": ["utilities-terminal"], "codex": ["utilities-terminal"],
 }
 METHOD_LABEL = {
     "snap": "Snap", "flatpak": "Flatpak", "acflat": "Flatpak · ArtCraft", "acapt": "APT · ArtCraft",
     "apt": "APT", "deb": ".deb oficial", "ext": "Extensão GNOME", "fn": "Sistema",
+    "user": "Instalador oficial",
 }
 CAT_NOTES = {
     "ArtCraft": "Apps de código aberto da ArtCraft (getartcraft.com/apps), via repositório APT oficial "
@@ -69,6 +74,14 @@ CAT_NOTES = {
     "Efeitos": "Os efeitos Compiz ativam na hora: o GNOME pede uma confirmação. "
                "Use o Gerenciador de Extensões para ajustá-los.",
 }
+USER_METHODS = ("ext", "user")   # rodam como o usuário, sem pkexec
+
+
+def is_sys(it):
+    """Itens de sistema (fn: na aba Sistema) sempre podem rodar de novo."""
+    return it.meth == "fn" and it.cat == SYSTEM_CAT
+
+
 ERR_RE = re.compile(r"^(E:|✘|⚠|error|erro|fatal|falha|failed)", re.I)
 BAR_JUNK = re.compile(r"[█▏▎▍▌▋▊▉░▒▓#=\-\[\]|]+")
 
@@ -247,7 +260,7 @@ class Win(Adw.ApplicationWindow):
         sys_items = [i for i in items if i.cat == SYSTEM_CAT]
         app_items = [i for i in items if i.cat != SYSTEM_CAT]
         for it in sys_items:
-            it.initial = it.default and (not it.installed or it.meth == "fn")
+            it.initial = it.default and (not it.installed or is_sys(it))
         for it in app_items:
             it.initial = False
 
@@ -321,7 +334,7 @@ class Win(Adw.ApplicationWindow):
                    if system else "Escolha o que quiser. Cada app instala separado: se um falhar, os outros continuam."),
             xalign=0, wrap=True, css_classes=["viskoo-sub"]))
         stats = Gtk.Box(spacing=8, margin_top=4)
-        n_inst = sum(1 for i in items if i.installed and i.meth != "fn")
+        n_inst = sum(1 for i in items if i.installed and not is_sys(i))
         stats.append(Gtk.Label(label=f"{len(items)} disponíveis", css_classes=["viskoo-stat"]))
         if n_inst:
             stats.append(Gtk.Label(label=f"{n_inst} já instalados", css_classes=["viskoo-stat"]))
@@ -378,7 +391,7 @@ class Win(Adw.ApplicationWindow):
         ic.set_valign(Gtk.Align.CENTER)
         row.add_prefix(ic)
         row.set_activatable_widget(chk)
-        if it.installed and it.meth != "fn":
+        if it.installed and not is_sys(it):
             row.add_suffix(Gtk.Label(label="Instalado", valign=Gtk.Align.CENTER, css_classes=["viskoo-badge"]))
         row.add_suffix(Gtk.Label(label=METHOD_LABEL.get(it.meth, it.meth), valign=Gtk.Align.CENTER,
                                  css_classes=["viskoo-method"]))
@@ -437,8 +450,8 @@ class Win(Adw.ApplicationWindow):
         for i in sel:
             i.reset()
         self.queue = sel
-        self.root_ids = [i.id for i in sel if i.meth != "ext"]
-        self.user_ids = [i.id for i in sel if i.meth == "ext"]
+        self.root_ids = [i.id for i in sel if i.meth not in USER_METHODS]
+        self.user_ids = [i.id for i in sel if i.meth in USER_METHODS]
         self.current = None
         self.auth_failed = self.busy = self.need_relog = self.cancelled = False
         self.got_root_output = False
