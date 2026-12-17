@@ -1,5 +1,17 @@
 # ViskooOS — Atualizações
 
+## 2026-12-15
+
+- **Só Ubuntu:** a versão Cutefish foi removida do projeto, do README e do site. Os apps que existiam só
+  nela agora estão no ViskooOS Apps do Ubuntu:
+  - **Categoria IA:** Claude (repositório APT oficial da Anthropic), ChatGPT (`.deb` oficial da OpenAI),
+    Claude Code e Codex CLI (instaladores oficiais, rodam como o usuário e instalam em `~/.local/bin`, sem `sudo`).
+  - **GNOME Boxes** (Utilitários), ao lado do VirtualBox.
+- **ViskooOS Apps em arm64:** cada `.deb` oficial só é tentado na arquitetura certa (VS Code, TeamViewer e
+  ChatGPT ganharam o link arm64) e os apps sem versão para arm64 no Flathub são pulados com aviso.
+- **Mais robusto:** o conserto do APT também detecta dependências faltando (`apt-get check`), e, se faltar
+  GTK4/libadwaita para a interface gráfica, o instalador explica e oferece instalar em vez de cair no terminal.
+  O status "instalado" agora aparece certo também para AnyDesk, OpenScreen e Claude.
 ## 2026-12-11 (2)
 
 - **Cutefish descontinuado:** a pasta `ViskooOS-Cutefish` foi removida. O ViskooOS agora é só Ubuntu/GNOME, com o

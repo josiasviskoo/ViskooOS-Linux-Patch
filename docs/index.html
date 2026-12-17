@@ -4,7 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ViskooOS</title>
-<meta name="claude:search" content="Landing page do ViskooOS, um kit que deixa o Ubuntu GNOME (LTS) com visual escuro e laranja inspirado no macOS. Mostra uma área de trabalho de exemplo com dock flutuante, janelas com botões coloridos, tela de boot animada, galeria de papéis de parede, comparação das versões, catálogo de aplicativos e comandos de instalação. Lembra os sites do elementary OS e do macOS.">
+<meta name="description" content="Kit que deixa o Ubuntu GNOME com visual escuro e laranja inspirado no macOS: dock flutuante, tema, ícones, tela de boot, papéis de parede e catálogo de apps.">
+<link rel="canonical" href="https://os.viskoo.com.br/">
+<meta name="theme-color" content="#111113">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="ViskooOS">
+<meta property="og:title" content="ViskooOS">
+<meta property="og:description" content="Kit que deixa o Ubuntu GNOME com visual escuro e laranja inspirado no macOS: dock flutuante, tema, ícones, tela de boot, papéis de parede e catálogo de apps.">
+<meta property="og:url" content="https://os.viskoo.com.br/">
+<meta property="og:image" content="https://os.viskoo.com.br/assets/hero.jpg">
+<meta property="og:image:width" content="1920">
+<meta property="og:image:height" content="825">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://os.viskoo.com.br/assets/hero.jpg">
+<link rel="apple-touch-icon" href="assets/logo.png">
+<meta name="claude:search" content="Landing page do ViskooOS, um kit que deixa o Ubuntu GNOME com visual escuro e laranja inspirado no macOS. Mostra uma área de trabalho de exemplo com dock flutuante, janelas com botões coloridos, tela de boot animada, galeria de papéis de parede, o que o kit faz no Ubuntu, catálogo de aplicativos e comandos de instalação. Lembra os sites do elementary OS e do macOS.">
 <link rel="icon" href="assets/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -123,7 +138,7 @@ h3{font-size:22px;letter-spacing:-.01em}
 .galnav button:hover{background:rgba(255,255,255,.16)}
 
 /* versões */
-.vers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:44px}
+.vers{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;margin:44px auto 0;max-width:760px}
 .ver{border-radius:22px;padding:clamp(22px,3vw,34px);background:var(--card);box-shadow:0 0 0 1px var(--line)}
 .ver .tag{display:inline-block;font-size:13px;color:var(--or2);background:rgba(234,115,32,.14);padding:4px 10px;border-radius:999px;margin-bottom:14px}
 .ver dl{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;margin:20px 0 24px;font-size:15px}
@@ -141,9 +156,6 @@ h3{font-size:22px;letter-spacing:-.01em}
 
 /* instalar */
 .inst{max-width:820px;margin:40px auto 0}
-.tabs{display:inline-flex;padding:4px;border-radius:999px;background:rgba(255,255,255,.07);gap:4px}
-.tabs button{min-height:40px;padding:0 18px;border-radius:999px;border:0;background:none;color:var(--mute);font:500 15px "DM Sans",sans-serif;cursor:pointer}
-.tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.4)}
 .code{margin-top:18px;border-radius:16px;background:#0b0b0c;box-shadow:0 0 0 1px var(--line);overflow:hidden;text-align:left}
 .code .tb{height:42px;padding:0 14px;gap:8px}.code .tb i{width:12px;height:12px}
 .code .tb button{margin-left:auto;min-height:30px;padding:0 12px;border-radius:8px;border:0;background:rgba(255,255,255,.08);color:var(--ink);font:500 13px "DM Sans",sans-serif;cursor:pointer}
@@ -181,6 +193,14 @@ footer .legal{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);
   .dock>*{width:10cqw;height:10cqw;border-radius:2.6cqw}.dock{gap:2cqw;padding:2cqw;border-radius:4cqw;bottom:6cqw}
   .prog .bar{height:1.4cqw}
 }
+.faq{max-width:820px;margin:32px auto 0;text-align:left}
+.faq details{border-radius:14px;background:var(--card);box-shadow:0 0 0 1px var(--line);padding:0 18px}
+.faq details+details{margin-top:10px}
+.faq summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:500}
+.faq details p{margin:0 0 16px;color:var(--mute);font-size:15px}
+.reqs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:36px;text-align:left}
+.reqs ul{margin:12px 0 0;padding-left:20px;color:#d1d1d6;font-size:15px;display:grid;gap:6px}
+@media(max-width:860px){.reqs{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -190,7 +210,7 @@ footer .legal{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);
   <div class="wrap">
     <a class="brand" href="#topo"><img src="assets/logo.png" alt="">ViskooOS</a>
     <nav aria-label="Seções">
-      <a href="#recursos">Recursos</a><a href="#papeis">Papéis de parede</a><a href="#versoes">Versões</a><a href="#apps">Apps</a><a href="#instalar">Instalar</a><a href="pendrive.html">Pendrive</a>
+      <a href="#recursos">Recursos</a><a href="#papeis">Papéis de parede</a><a href="#ubuntu">Ubuntu</a><a href="#apps">Apps</a><a href="#instalar">Instalar</a><a href="#antes">Requisitos</a><a href="pendrive.html">Pendrive</a>
     </nav>
     <a class="btn pri" href="#instalar">Instalar</a>
   </div>
@@ -206,7 +226,7 @@ footer .legal{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);
       <a class="btn pri" href="#instalar">Instalar agora</a>
       <a class="btn sec" href="https://github.com/josiasviskoo/ViskooOS-Linux-Patch">Ver no GitHub</a>
     </div>
-    <p class="note">Gratuito e de código aberto. Um script instala, outro desfaz tudo.</p>
+    <p class="note">Gratuito, com todo o código no GitHub. Um script instala, outro desfaz tudo. <a href="#antes">Requisitos e limites</a></p>
   </div>
 
   <div class="desk" role="img" aria-label="Área de trabalho do ViskooOS com o ViskooOS Apps aberto, um terminal e o dock flutuante">
@@ -263,7 +283,7 @@ footer .legal{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);
       <div>
         <h2>As fontes do viskoo.com.br</h2>
         <p class="lead">DM Sans na interface e nos documentos, DM Mono no terminal e no código, com todas as variações, do Thin ao Black.</p>
-        <ul><li>Cursor preto com contorno laranja</li><li>Ícones com pastas laranja</li><li>Dock embaixo, flutuante, com o logo ViskooOS em primeiro lugar</li></ul>
+        <ul><li>Cursor preto com contorno laranja</li><li>Ícones com pastas laranja</li><li>Dock embaixo, flutuante e com ocultar inteligente (no Ubuntu, com o logo ViskooOS em primeiro lugar)</li></ul>
       </div>
       <div class="panel type">
         <div class="big">Aa Bb Cc</div>
@@ -277,13 +297,13 @@ footer .legal{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);
 <section id="papeis" style="padding-bottom:clamp(56px,8vw,112px)">
   <div class="wrap center" style="padding:0 max(5vw,16px)">
     <h2>12 papéis de parede</h2>
-    <p class="lead" style="margin-top:14px">Estrada, garagem, chuva e fogo. Aparecem em Configurações → Aparência e também na tela de login.</p>
+    <p class="lead" style="margin-top:14px">Estrada, garagem, chuva e fogo. Aparecem em Configurações → Aparência. O padrão é a motocicleta na garagem industrial; abaixo, 5 dos 12. O padrão vale também na tela de bloqueio.</p>
   </div>
   <div class="gal" id="gal" tabindex="0" aria-label="Galeria de papéis de parede"></div>
   <div class="galnav"><button type="button" id="prev" aria-label="Anterior">‹</button><button type="button" id="next" aria-label="Próximo">›</button></div>
 </section>
 
-<section class="band" id="versoes" style="background:var(--bg2)">
+<section class="band" id="ubuntu" style="background:var(--bg2)">
   <div class="wrap">
     <div class="center"><h2>Feito para o Ubuntu</h2>
       <p class="lead" style="margin-top:14px">Uma base só, bem cuidada: o Ubuntu com GNOME. A versão LTS é o padrão recomendado.</p></div>
@@ -294,6 +314,7 @@ footer .legal{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);
         <dl><dt>Padrão</dt><dd>Ubuntu 26.04 LTS, GNOME Shell 50, Wayland</dd>
           <dt>Também roda</dt><dd>Nas versões intermediárias (testado no Ubuntu 26.10, GNOME 51)</dd>
           <dt>Tema</dt><dd>GTK 3/4 e GNOME Shell (painel, menus, dock e login)</dd>
+          <dt>Limite</dt><dd>Apps modernos (libadwaita) só seguem claro/escuro; o laranja entra por um <code>gtk.css</code> do usuário</dd>
           <dt>Extras</dt><dd>Kvantum para apps Qt, efeitos Compiz, tela de boot</dd></dl>
         <a class="btn sec" href="https://github.com/josiasviskoo/ViskooOS-Linux-Patch/blob/main/ViskooOS-Ubuntu/INSTALACAO.md">Guia de instalação</a>
       </article>
@@ -315,6 +336,7 @@ footer .legal{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);
     <h2>ViskooOS Apps</h2>
     <p class="lead" style="margin-top:14px">Marque o que quer e instale tudo de uma vez, com barra de progresso real. Se um app falhar, só ele para e a fila continua.</p>
     <p class="osnote" id="osNote" style="margin-top:28px">Cada app vem da fonte oficial de quem o faz, na versão mais recente. Embaixo do nome aparece de onde ele é instalado.</p>
+    <p class="osnote">Inclui o App Center (Snap), os efeitos Compiz (extensões do GNOME) e a categoria IA. Em computadores arm64, os apps sem versão para essa arquitetura são pulados (OpenScreen, Chrome, Spotify, Discord e outros).</p>
     <div class="cats" id="cats" role="group" aria-label="Filtrar por categoria"></div>
     <div class="grid" id="grid"></div>
   </div>
@@ -322,7 +344,7 @@ footer .legal{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);
 
 <section class="band" id="instalar" style="background:var(--bg2)">
   <div class="wrap center">
-    <h2>Instale em um minuto</h2>
+    <h2>Instale em poucos comandos</h2>
     <p class="lead" style="margin-top:14px">Abra o terminal dentro da sessão gráfica, como usuário comum. O script pede a senha quando precisa.</p>
     <p class="note">Ainda não tem o Ubuntu instalado? <a href="pendrive.html">Veja como criar o pendrive de instalação</a>.</p>
     <div class="inst">
@@ -333,10 +355,33 @@ footer .legal{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);
         <div id="appCmds"></div>
       </div>
       <div class="steps">
-        <div><b>Instale</b>Salva suas configurações e aplica o visual completo.</div>
+        <div><b>Instale</b>Salva suas configurações e aplica o visual completo. Depois, saia e entre de novo na sessão e reinicie para ver o boot.</div>
         <div><b>Tire só a marca</b><code>DesViskar-OS.sh</code> remove o nome e o logo ViskooOS e mantém o visual.</div>
         <div><b>Desfaça tudo</b><code>uninstall.sh</code> volta o sistema como era antes.</div>
       </div>
+    </div>
+  </div>
+</section>
+<section class="band" id="antes">
+  <div class="wrap center">
+    <h2>Antes de instalar</h2>
+    <p class="lead" style="margin-top:14px">O que o kit pede e o que ele não faz.</p>
+    <div class="reqs">
+      <article class="ver"><span class="tag">Ubuntu</span><h3>Requisitos</h3><ul>
+        <li>Uma instalação limpa do Ubuntu GNOME</li>
+        <li>Terminal aberto dentro da sessão gráfica, como usuário comum (o script recusa root); o script pede <code>sudo</code> quando precisa</li>
+        <li>Internet para pacotes e apps</li>
+        <li>Suas configurações são salvas em <code>~/.local/share/viskooos/</code> na primeira execução</li></ul></article>
+      <article class="ver"><span class="tag">Limites</span><h3>O que saber</h3><ul>
+        <li>Testado só no Ubuntu 26.10 com GNOME Shell 51 e Wayland; outras versões não foram verificadas</li>
+        <li>Há opções para pular boot, pacotes e troca de logos (<code>SKIP_BOOT</code>, <code>SKIP_APT</code>, <code>SKIP_BRANDING</code>)</li>
+        <li>O ViskooOS Apps instala apps de terceiros, com os nomes e as fontes de cada um; alguns dependem de Flatpak ou de .deb oficial</li></ul></article>
+    </div>
+    <div class="faq">
+      <details><summary>Dá para desfazer?</summary><p>Sim. <code>uninstall.sh</code> restaura as configurações salvas no backup e remove só o que o instalador criou. <code>DesViskar-OS.sh</code> tira apenas a marca (logos e nome) e mantém o visual.</p></details>
+      <details><summary>Preciso sair e entrar de novo?</summary><p>Sim: faça logout e login para o tema do Shell e o cursor. A tela de boot muda na próxima reinicialização.</p></details>
+      <details><summary>Como instalo o Claude, o ChatGPT e o Codex?</summary><p>Pelo ViskooOS Apps, na categoria IA. Claude e ChatGPT vêm dos repositórios oficiais. Claude Code e Codex CLI usam os instaladores oficiais e ficam na sua pasta pessoal, sem <code>sudo</code>.</p></details>
+      <details><summary>Quero ver sem instalar nada.</summary><p><code>bash install-apps.sh --dry-run</code> simula a instalação dos apps e <code>--list</code> mostra o catálogo. Para o visual, leia os scripts no GitHub antes de rodar.</p></details>
     </div>
   </div>
 </section>
@@ -346,7 +391,7 @@ footer .legal{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);
   <div class="wrap">
     <div class="cols">
       <div><span class="brand"><img src="assets/logo.png" alt="">ViskooOS</span>
-        O visual ViskooOS para o Ubuntu GNOME. Gratuito e de código aberto.</div>
+        O visual ViskooOS para o Ubuntu GNOME. Gratuito, com todo o código no GitHub.</div>
       <div><h4>Baixe o sistema</h4><ul>
         <li><a href="https://ubuntu.com/download/desktop">Ubuntu Desktop LTS<small>ubuntu.com</small></a></li></ul></div>
       <div><h4>Crie o pendrive</h4><ul>
@@ -400,7 +445,7 @@ const cat={"Sistema":[A("Atualizar o sistema","update.svg","APT, Snap e Flatpak"
  "Desenvolvimento":[A("VS Code","vscode.png",D),A("DBeaver","dbeaver.png",D),A("Postman","postman.png",S)],
  "Escritório":[A("LibreOffice","libreoffice.png","PPA LibreOffice Fresh"),A("Mailspring","mailspring.png",D)],
  "Acesso remoto":[A("AnyDesk","anydesk.png",R),A("TeamViewer","teamviewer.svg",D)],
- "Utilitários":[A("Bottles","bottles.png",F),A("VirtualBox","virtualbox.svg",R)],
+ "Utilitários":[A("Bottles","bottles.png",F),A("VirtualBox","virtualbox.svg",R),A("GNOME Boxes","boxes.png",F)],
  "IA":[A("Claude","claude.svg",R),A("Claude Code","claude-code.svg","Instalador oficial"),A("ChatGPT","chatgpt.svg",D),A("Codex CLI","codex.svg","Instalador oficial")],
  "ArtCraft":[A("ArtCraft Launcher","ac-launcher.svg",AC),...["PhotoCraft","VectorCraft","FilmCraft","LightCraft","SoundCraft","WordCraft","PdfCraft","DeckCraft","DesignCraft","EffectCraft","FigCraft","GridCraft","CADCraft"].map(n=>A(n,`ac-${n.toLowerCase()}.webp`,AC))]};
 let sel="Todos";

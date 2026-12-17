@@ -20,6 +20,8 @@
 #     OFICIAL do fabricante (.deb do site, repositório APT ou PPA oficial, Flatpak/Snap publicado pelo próprio
 #     projeto); o APT do Ubuntu, que costuma trazer versões antigas, fica por último.
 #   • App já instalado por .deb/APT é ATUALIZADO para a última versão da fonte oficial (não é pulado).
+#     Cada .deb oficial só é tentado na arquitetura do link (amd64/x64 ou arm64); o Chrome não tem arm64.
+#     Fora do amd64, apps que o Flathub não tem para a arquitetura (Spotify, Discord, Slack…) são pulados.
 #   • O progresso real (APT, Flatpak, Snap, downloads) vira marcadores @@PROG para a barra.
 set -uo pipefail
 
@@ -82,12 +84,13 @@ telegram|0|Comunicação|Telegram|Mensageiro|flatpak:org.telegram.desktop snap:t
 zen|0|Internet|Zen Browser|Navegador minimalista (motor do Firefox) com o design ViskooOS: cinza chumbo e barra de endereços no topo|flatpak:app.zen_browser.zen
 chrome|0|Internet|Google Chrome|Navegador do Google (.deb oficial)|deb:google-chrome-stable=https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb flatpak:com.google.Chrome
 filezilla|0|Internet|FileZilla|Cliente FTP/SFTP|flatpak:org.filezillaproject.Filezilla apt:filezilla
-vscode|0|Desenvolvimento|VS Code|Editor de código (.deb oficial da Microsoft; Flatpak como reserva)|deb:code=https://update.code.visualstudio.com/latest/linux-deb-x64/stable snap:code flatpak:com.visualstudio.code
+vscode|0|Desenvolvimento|VS Code|Editor de código (.deb oficial da Microsoft; Flatpak como reserva)|deb:code=https://update.code.visualstudio.com/latest/linux-deb-x64/stable deb:code=https://update.code.visualstudio.com/latest/linux-deb-arm64/stable snap:code flatpak:com.visualstudio.code
 postman|0|Desenvolvimento|Postman|Testes de API (Snap oficial da Postman)|snap:postman flatpak:com.getpostman.Postman
 dbeaver|0|Desenvolvimento|DBeaver|Cliente de banco de dados (.deb oficial)|deb:dbeaver-ce=https://dbeaver.io/files/dbeaver-ce_latest_amd64.deb flatpak:io.dbeaver.DBeaverCommunity snap:dbeaver-ce
 anydesk|0|Acesso remoto|AnyDesk|Acesso remoto (repositório oficial AnyDesk; Flatpak como reserva)|fn:anydesk flatpak:com.anydesk.Anydesk
-teamviewer|0|Acesso remoto|TeamViewer|Acesso remoto (.deb oficial)|deb:teamviewer=https://download.teamviewer.com/download/linux/teamviewer_amd64.deb
+teamviewer|0|Acesso remoto|TeamViewer|Acesso remoto (.deb oficial)|deb:teamviewer=https://download.teamviewer.com/download/linux/teamviewer_amd64.deb deb:teamviewer=https://download.teamviewer.com/download/linux/teamviewer_arm64.deb
 virtualbox|0|Utilitários|VirtualBox|Máquinas virtuais (repositório oficial da Oracle)|fn:virtualbox apt:virtualbox
+boxes|0|Utilitários|GNOME Boxes|Máquinas virtuais simples, integradas ao GNOME|flatpak:org.gnome.Boxes apt:gnome-boxes
 bottles|0|Utilitários|Bottles|Apps Windows via Wine (substitui o PlayOnLinux)|flatpak:com.usebottles.bottles
 claude-desktop|0|IA|Claude|App do Claude para desktop (repositório oficial da Anthropic)|fn:claude-desktop
 claude-code|0|IA|Claude Code|Claude no terminal: agente de programação (instalador oficial, na sua pasta pessoal)|user:claude
@@ -209,7 +212,10 @@ apt_update() { [ "$APT_FRESH" = 1 ] && return 0; apt_do update && APT_FRESH=1; }
 # Conserta instalações interrompidas (ex.: computador reiniciado no meio de uma instalação)
 recover_dpkg() {
   [ "$DRY" = 1 ] && return 0
-  if [ -n "$(dpkg --audit 2> /dev/null)" ] || ls /var/lib/dpkg/updates/0* > /dev/null 2>&1; then
+  [ "$(id -u)" -eq 0 ] || return 0      # itens user: rodam sem root; o conserto fica para o worker
+  # dpkg --audit: instalação interrompida; apt-get check: dependências faltando (ex.: .deb instalado com dpkg -i)
+  if [ -n "$(dpkg --audit 2> /dev/null)" ] || ls /var/lib/dpkg/updates/0* > /dev/null 2>&1 ||
+     ! apt-get check > /dev/null 2>&1; then
     echo "→ consertando instalação interrompida (dpkg --configure -a)"
     wait_apt; PLO=0 PHI=100 runt $T_APT dpkg --configure -a --force-confdef --force-confold
     runt $T_APT "${APT[@]}" -f install
@@ -255,8 +261,19 @@ user_cmd_ok() {
   return 1
 }
 is_installed() { local s; for s in ${SRCS[$1]}; do src_installed "$s" && return 0; done; return 1; }
+# .deb serve para esta máquina? Link sem arquitetura no nome (Discord, Mailspring) é amd64.
+# Links vindos do gh: e do fn:slack já chegam escolhidos para a arquitetura certa.
+ARCH="$(dpkg --print-architecture 2> /dev/null || echo amd64)"
+deb_arch_ok() {
+  [ "${1%%:*}" = deb ] || return 0
+  case "$ARCH:${1#*=}" in
+    amd64:*arm64*) return 1 ;;
+    amd64:*|arm64:*arm64*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
 is_sys() { [ "${CAT[$1]}" = Sistema ]; }   # itens de sistema: sempre podem rodar de novo
-installed_via() { local s; for s in ${SRCS[$1]}; do src_installed "$s" && { echo "$s"; return 0; }; done; return 1; }
+installed_via() { local s; for s in ${SRCS[$1]}; do deb_arch_ok "$s" && src_installed "$s" && { echo "$s"; return 0; }; done; return 1; }
 
 # ─────────────────────── preparação (root, uma vez) ───────────────────────
 PK_MASKED=0
@@ -474,10 +491,6 @@ install_src() {
              "user_install_${t//-/_}" ;;
     deb)
       local pkg=${t%%=*} url=${t#*=} tmp rc
-      # .deb de outra arquitetura: nem baixa (ex.: ChatGPT tem um link amd64 e outro arm64)
-      case "$(dpkg --print-architecture 2> /dev/null || echo amd64):$url" in
-        amd64:*arm64*|arm64:*amd64*|arm64:*x64*) echo "→ pulando: este .deb não é para esta arquitetura"; return 1 ;;
-      esac
       tmp="$(mktemp -d)"; chmod 755 "$tmp"
       PLO=0 PHI=45 runp $T_NET curl -fL -# --retry 3 --connect-timeout 30 -o "$tmp/$pkg.deb" "$url"; rc=$?
       if [ $rc -eq 0 ]; then
@@ -487,6 +500,24 @@ install_src() {
       rm -rf "$tmp"; return $rc ;;
     *) echo "fonte desconhecida: $1"; return 1 ;;
   esac
+}
+
+# ── Fonte utilizável nesta máquina? (sem snapd: pula snap; .deb de outra arquitetura: pula;
+#    fora do amd64: pula Flatpak que o Flathub não tem para esta arquitetura) ──
+src_usable() {
+  local t=${1#*:}
+  SKIP_WHY=""
+  case "${1%%:*}" in
+    snap) command -v snap > /dev/null || { SKIP_WHY="snapd não instalado"; return 1; } ;;
+    deb)  deb_arch_ok "$1" || { SKIP_WHY="este .deb não é para $ARCH"; return 1; } ;;
+    flatpak)
+      if [ "$ARCH" != amd64 ] && [ "$DRY" = 0 ] && command -v flatpak > /dev/null &&
+         flatpak remotes --system 2> /dev/null | grep -q '^flathub' &&
+         ! timeout 120 flatpak remote-info --system flathub "$t" > /dev/null 2>&1; then
+        SKIP_WHY="o Flathub não tem esta versão para $ARCH"; return 1
+      fi ;;
+  esac
+  return 0
 }
 
 # ── Instala um item: tenta cada fonte em ordem e CONFERE se instalou ──
@@ -506,6 +537,7 @@ install_item() {
     echo "✘ a atualização via ${via%%:*} falhou (código $rc)"; recover_dpkg; return 1
   fi
   for s in ${SRCS[$id]}; do
+    if ! src_usable "$s"; then echo "→ pulando ${s%%:*} (${SKIP_WHY})"; continue; fi
     echo "→ tentando ${s%%:*}: ${s#*:}"
     prog 0 "Instalando via ${s%%:*}"
     install_src "$s"; rc=$?
@@ -615,7 +647,7 @@ run_items() {   # $1 = "root" ou "user"
     echo "@@STEP $id"
     echo "==> ${NAME[$id]}"
     t0=$SECONDS reason=""
-    if [ "${METH[$id]}" = ext ]; then ( CUR=$id; install_ext "$(tgt_of "$id" ext)" ) < /dev/null 2>&1 &
+    if [ "$who" = user ] && [ "${METH[$id]}" = ext ]; then ( CUR=$id; install_ext "$(tgt_of "$id" ext)" ) < /dev/null 2>&1 &
     else ( CUR=$id; install_item "$id" ) < /dev/null 2>&1 &
     fi
     pid=$!
@@ -704,6 +736,24 @@ done
 HAS_DISPLAY=0; [ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ] && HAS_DISPLAY=1
 GUI_PY="$ROOT/viskooos-apps.py"
 adw_ok() { python3 -I -c 'import gi; gi.require_version("Gtk","4.0"); gi.require_version("Adw","1")' 2> /dev/null; }
+GUI_PKGS=(python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 zenity)
+# Sem GTK4/libadwaita a interface gráfica não abre. Em vez de cair calado no menu do terminal,
+# explica e oferece instalar (consertando antes o APT, se houver pacote quebrado).
+if [ "$MODE" = gui ] && [ "$HAS_DISPLAY" = 1 ] && [ -f "$GUI_PY" ] && ! adw_ok; then
+  if [ -t 0 ] && [ -t 1 ]; then
+    echo "A interface gráfica precisa de: ${GUI_PKGS[*]}"
+    read -r -p "Instalar agora? [S/n] " r
+    if [[ ! $r =~ ^[nN] ]]; then
+      sudo dpkg --configure -a; sudo apt-get -f install -y
+      sudo apt-get install -y "${GUI_PKGS[@]}" ||
+        echo "Falhou (veja o erro acima). Abrindo o menu no terminal."
+    fi
+  elif ! command -v zenity > /dev/null; then    # aberto pelo menu, sem terminal: o whiptail não teria onde aparecer
+    msg="Faltam pacotes para a interface gráfica. Num terminal, rode: bash \"$SELF\""
+    notify-send "$TITLE" "$msg" 2> /dev/null || echo "$msg" >&2
+    exit 1
+  fi
+fi
 NEW_GUI=0
 if [ "$MODE" = gui ] && [ "$HAS_DISPLAY" = 1 ] && [ -f "$GUI_PY" ] && adw_ok; then NEW_GUI=1
 else
@@ -729,7 +779,7 @@ Exec=bash "$SELF"
 Icon=$ICON
 Terminal=false
 Categories=System;PackageManager;
-Keywords=instalar;apps;programas;compiz;artcraft;
+Keywords=instalar;apps;programas;compiz;artcraft;flatpak;claude;chatgpt;
 StartupWMClass=com.viskooos.Apps
 EOF
 grep -qx "$DESK" "$STATE/files.manifest" 2> /dev/null || echo "$DESK" >> "$STATE/files.manifest"

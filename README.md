@@ -10,7 +10,7 @@ Tudo é instalado por script, com backup das configurações originais, e **pode
 
 ---
 
-## Sistema suportado
+## Requisitos
 
 | Pasta | Sistema | Base |
 |---|---|---|
@@ -18,11 +18,13 @@ Tudo é instalado por script, com backup das configurações originais, e **pode
 
 > A versão para Cutefish foi descontinuada em 11/12/2026: o projeto agora é só Ubuntu/GNOME.
 
+Instalação limpa do Ubuntu, internet, terminal aberto dentro da sessão gráfica e usuário comum (não root; o script pede `sudo`). O ViskooOS Apps também funciona em `arm64`: os apps que não existem para essa arquitetura são pulados.
+
 ---
 
 ## Recursos
 
-- **Tema ViskooOS**: GTK 3/4 e libadwaita em modo escuro com laranja fixo; no Ubuntu, também o tema do GNOME Shell (painel, menus, dock e login).
+- **Tema ViskooOS**: GTK 3/4 e libadwaita em modo escuro com laranja fixo, e o tema do GNOME Shell (painel, menus, dock e login).
 - **Janelas estilo macOS**: botões fechar/minimizar/maximizar à esquerda, em bolinhas vermelha, amarela e verde, e sombra mais difusa.
 - **Ícones e cursor**: pastas laranja, logo ViskooOS no botão de aplicativos do dock e cursor DMZ preto com contorno laranja (alternativa: Bibata Oil).
 - **Fontes**: DM Sans (interface) e DM Mono (terminal e código), licença OFL.
@@ -58,11 +60,15 @@ SKIP_BRANDING=1 bash install.sh    # não troca os logos do sistema
 SKIP_APT=1 bash install.sh         # não instala pacotes
 ```
 
+Variáveis aceitas: `GTK_THEME`, `SHELL_THEME`, `ICON_THEME`, `CURSOR_THEME`, `WALLPAPER`, `SKIP_APT`, `SKIP_BOOT`, `SKIP_BRANDING`.
+
 O passo a passo completo está em [`ViskooOS-Ubuntu/INSTALACAO.md`](ViskooOS-Ubuntu/INSTALACAO.md).
 
 ---
 
 ## Scripts
+
+Os scripts ficam em `ViskooOS-Ubuntu/`:
 
 | Script | O que faz |
 |---|---|
@@ -99,7 +105,7 @@ O catálogo:
 | Desenvolvimento | VS Code, DBeaver, Postman |
 | Escritório | LibreOffice, Mailspring |
 | Acesso remoto | AnyDesk, TeamViewer |
-| Utilitários | Bottles, VirtualBox |
+| Utilitários | Bottles, VirtualBox, GNOME Boxes |
 | IA | Claude, Claude Code, ChatGPT, Codex CLI |
 | ArtCraft | ArtCraft Launcher e os apps da suíte (PhotoCraft, VectorCraft, FilmCraft, SoundCraft e outros) |
 
@@ -107,7 +113,7 @@ Cada app vem primeiro do **pacote oficial de quem o faz**, na versão mais recen
 
 Marcar um app que já está instalado por `.deb`/APT/PPA **atualiza** para a última versão oficial. Cada um roda isolado: se um falhar ou travar, só ele para e a fila continua. Antes de começar, o instalador pausa o PackageKit, espera o APT ficar livre e conserta instalações interrompidas (`dpkg --configure -a`).
 
-Para adicionar ou remover apps, edite o bloco `CATALOG` no início do `install-apps.sh`.
+Claude Code e Codex CLI usam os instaladores oficiais e ficam na sua pasta pessoal (`~/.local/bin`), sem `sudo`. Em `arm64`, os apps sem versão para essa arquitetura são pulados (OpenScreen, Chrome e alguns do Flathub, como Spotify e Discord). Para adicionar ou remover apps, edite o bloco `CATALOG` no início do `install-apps.sh`.
 
 O log fica em `~/.local/share/viskooos/install-apps.log`.
 
@@ -117,6 +123,7 @@ O log fica em `~/.local/share/viskooos/install-apps.log`.
 
 ```
 ViskooOS-Linux-Patch/
+├── docs/                    site do projeto (GitHub Pages: os.viskoo.com.br)
 └── ViskooOS-Ubuntu/
     ├── INSTALACAO.md        guia completo
     ├── ATUALIZACOES.md      histórico de mudanças
